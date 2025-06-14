@@ -243,7 +243,8 @@ class PathRecorder:
             "z": pos['z'],
             "stairs_direction": direction,
             "auto_generated": True,
-            "stairs_cooldown_required": True,  # Novo: indica que precisa de cooldown
+            "stairs_cooldown_required": True,  # Indica que precisa de cooldown
+            "expected_floor_change": True,  # Indica que espera mudança de andar
             "description": f"Escada ao {direction.upper()}"
         }
         

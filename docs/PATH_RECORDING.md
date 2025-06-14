@@ -1,11 +1,12 @@
-# 🎮 Sistema de Gravação de Caminhos
+# 🎮 Sistema de Gravação de Caminhos v4.0
 
-Guia completo para gravação, edição e otimização de caminhos no PokeTibia Bot.
+Guia completo para gravação, edição e otimização de caminhos no PokeTibia Bot com **proteção anti-loop de escadas**.
 
 ## 📋 Índice
 
 - [Conceitos Básicos](#conceitos-básicos)
 - [Como Gravar](#como-gravar)
+- [🆕 Sistema de Escadas](#-sistema-de-escadas-v40)
 - [Técnicas Avançadas](#técnicas-avançadas)
 - [Edição de Caminhos](#edição-de-caminhos)
 - [Otimização](#otimização)
@@ -96,6 +97,84 @@ recorder.start_recording("meu_caminho")
 # Finalizar
 path = recorder.stop_recording()
 recorder.save_path(path, "caminhos/hunt_dragons.json")
+```
+
+---
+
+## 🪜 Sistema de Escadas v4.0
+
+### **Novidade: Proteção Anti-Loop**
+
+O sistema v4.0 inclui proteção automática contra loops infinitos em escadas. Quando você marca uma escada com `Ctrl+6/7/8/9`, duas ações são criadas:
+
+1. **Marcador de escada** (`ACTION_STAIRS`) - apenas indicativo
+2. **SQM da escada** (`ACTION_MOVE`) - com proteção anti-loop
+
+### **Como Marcar Escadas**
+
+Durante a gravação, quando estiver próximo a uma escada:
+
+```
+Ctrl + 6 = Escada ao NORTE (⬆️)
+Ctrl + 7 = Escada ao SUL (⬇️) 
+Ctrl + 8 = Escada ao LESTE (➡️)
+Ctrl + 9 = Escada ao OESTE (⬅️)
+```
+
+### **Proteções Automáticas**
+
+**Cooldown Anti-Loop:**
+- ⏳ **1.5s de pausa** após usar escada (configurável)
+- 🛡️ **Evita recálculo imediato** de pathfinding
+- 📊 **Tempo para estabilização** da mudança de andar
+
+**Validação de Andar:**
+- ✅ **Verifica mudança de Z** após usar escada
+- ⚠️ **Alerta se escada falhou** (lag, bloqueio)
+- 🔄 **Correção automática** de "movimento falso"
+
+### **Configuração**
+
+```json
+// config/config.json
+"stairs": {
+  "cooldown_enabled": true,
+  "stair_cooldown_seconds": 1.5,
+  "validate_floor_change": true
+}
+```
+
+### **Formato no Arquivo JSON**
+
+```json
+[
+  {
+    "type": "stairs",
+    "direction": "north",
+    "expected_floor_change": true,
+    "description": "Marcação de escada ao NORTH"
+  },
+  {
+    "type": "move", 
+    "x": 100, "y": 99, "z": 5,
+    "stairs_direction": "north",
+    "stairs_cooldown_required": true,
+    "expected_floor_change": true,
+    "description": "Escada ao NORTH - COM PROTEÇÃO"
+  }
+]
+```
+
+### **Teste e Debug**
+
+```bash
+# Testar em modo simulação
+python3 utils/direct_player.py paths/caminho_com_escadas.json --dry-run
+
+# Saída esperada:
+# [DRY-RUN] ⬆️ SQM de escada detectado!
+# [DRY-RUN] Simulando cooldown anti-loop de 1.5s...
+# [DRY-RUN] ✅ Simulando mudança de andar
 ```
 
 ---

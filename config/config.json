@@ -93,5 +93,12 @@
     "max_retries": 2,
     "adaptive_playback": true,
     "humanize_timing": true
+  },
+  "stairs": {
+    "cooldown_enabled": true,
+    "stair_cooldown_seconds": 1.5,
+    "validate_floor_change": true,
+    "max_validation_attempts": 3,
+    "validation_delay": 0.5
   }
 }

@@ -1,4 +1,4 @@
-# 🎮 PokeTibia Bot v3.0 - Arquitetura Modular MVC
+# 🎮 PokeTibia Bot v4.0 - Proteção Anti-Loop e Reprodução Inteligente
 
 <div align="center">
   
@@ -15,7 +15,22 @@ Bot automatizado para PokeTibia com **arquitetura modular MVC**, sistema avança
 
 ---
 
-## 🆕 **Novidades v3.0**
+## 🆕 **Novidades v4.0**
+
+### 🪜 **Sistema de Proteção Anti-Loop de Escadas**
+- **Cooldown Inteligente**: Pausa configurável (1.5s padrão) após usar escadas
+- **Validação de Andar**: Verificação automática de mudança de Z
+- **Compatibilidade Retroativa**: Funciona com caminhos antigos e novos
+- **Detecção de Falhas**: Identifica escadas que não funcionaram
+- **Configuração Flexível**: Pode ser ajustado ou desabilitado via config
+
+### ⚡ **Reprodução Melhorada**
+- **Modo Dry-Run**: Simulação completa sem comandos reais (`--dry-run`)
+- **Detecção Inteligente**: Considera mudança de Z como sucesso de escada
+- **Logs Detalhados**: Sistema de waypoint logging para debug
+- **Hotkeys Adaptativas**: Desabilitadas automaticamente em ambientes sem permissão
+
+## 📖 **Funcionalidades Principais v3.0**
 
 ### ⚔️ **Sistema de Batalha Completo**
 - **Captura Drag-and-Slide**: Interface visual intuitiva para capturar templates de Pokémon

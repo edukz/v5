@@ -89,6 +89,19 @@ class PathPlayer:
         # Sistema V4: Identificação
         self.logger.info("Sistema V4: Reprodução Simples e Delegada ativado")
         
+        # 🆕 Log das configurações de escada
+        stairs_config = self.config.get("stairs", {})
+        if stairs_config.get("cooldown_enabled", True):
+            cooldown_time = stairs_config.get("stair_cooldown_seconds", 3.0)
+            self.logger.info(f"🪜 Proteção anti-loop de escadas ativada (cooldown: {cooldown_time}s)")
+        else:
+            self.logger.info("🪜 Proteção anti-loop de escadas desabilitada")
+        
+        if stairs_config.get("validate_floor_change", True):
+            self.logger.info("✅ Validação de mudança de andar ativada")
+        else:
+            self.logger.info("❌ Validação de mudança de andar desabilitada")
+        
         # Caminho a seguir
         self.path = path_data if path_data else []
         
@@ -282,12 +295,18 @@ class PathPlayer:
                 self.current_pos = {'x': 0, 'y': 0, 'z': 0}
             self.logger.info(f"[DRY-RUN] Posição inicial simulada: ({self.current_pos['x']}, {self.current_pos['y']})")
             
-        # Configurar hotkeys
-        keyboard.add_hotkey('esc', self.stop)
-        keyboard.add_hotkey(self.pause_key, self.toggle_pause)
-        keyboard.add_hotkey('F7', self.toggle_turbo_mode)
-        
-        print("\n[Controles] ESC=parar | F9=pausar | F7=turbo")
+        # Configurar hotkeys (pular em dry-run para evitar problemas de permissão)
+        if not self.dry_run:
+            try:
+                keyboard.add_hotkey('esc', self.stop)
+                keyboard.add_hotkey(self.pause_key, self.toggle_pause)
+                keyboard.add_hotkey('F7', self.toggle_turbo_mode)
+                print("\n[Controles] ESC=parar | F9=pausar | F7=turbo")
+            except Exception as e:
+                self.logger.warning(f"Hotkeys não disponíveis: {e}")
+                print("\n[Controles] Hotkeys não disponíveis (sem permissões)")
+        else:
+            print("\n[DRY-RUN] Hotkeys desabilitadas em modo de simulação")
         
         
         # Modo turbo DESABILITADO por padrão para reprodução fiel e consistente
@@ -668,6 +687,7 @@ class PathPlayer:
     def _execute_move_action(self, action: Dict[str, Any], index: int) -> bool:
         """
         Executa uma ação de movimento DELEGANDO ao MovementManager.
+        Inclui proteções anti-loop para escadas.
         
         Args:
             action: Ação de movimento {x, y, [z], type}
@@ -679,17 +699,29 @@ class PathPlayer:
         target = {'x': action['x'], 'y': action['y']}
         if 'z' in action:
             target['z'] = action['z']
-            
         
-        # Detectar se é mudança de andar
+        # 🆕 VERIFICAR PROTEÇÕES DE ESCADA
+        is_stair_move = action.get('stairs_cooldown_required', False)
+        expects_floor_change = action.get('expected_floor_change', False)
+        stairs_direction = action.get('stairs_direction', '')
+        
+        # 🆕 COMPATIBILIDADE RETROATIVA: Se é SQM de escada mas não tem expected_floor_change, 
+        # assumir que deve ter (para caminhos gravados com versão antiga)
+        if is_stair_move and not expects_floor_change and stairs_direction:
+            expects_floor_change = True
+            self.logger.debug(f"🔄 Compatibilidade: SQM de escada {stairs_direction} assumindo expected_floor_change=true")
+        
+        # Detectar se é mudança de andar e guardar Z atual se esperamos mudança
         current_z = None
         target_z = target.get('z')
         is_floor_change = False
+        before_z = None
         
         if not self.dry_run and target_z is not None:
             try:
                 current = get_coordinates_from_memory(self.mem, self.config.config_path)
                 current_z = current.get('z')
+                before_z = current_z  # Guardar para validação posterior
                 is_floor_change = current_z is not None and current_z != target_z
             except:
                 pass
@@ -721,8 +753,37 @@ class PathPlayer:
             # Em dry-run, apenas simular movimento
             self.logger.debug(f"[DRY-RUN] Movendo para ({target['x']}, {target['y']})")
             self.mem.update_position(target)
-            time.sleep(0.05)  # Simulação rápida
             
+            # 🆕 SIMULAR PROTEÇÕES DE ESCADA EM DRY-RUN
+            if is_stair_move:
+                stairs_config = self.config.get("stairs", {})
+                cooldown_enabled = stairs_config.get("cooldown_enabled", True)
+                stair_cooldown = stairs_config.get("stair_cooldown_seconds", 3.0)
+                validate_floor_change = stairs_config.get("validate_floor_change", True)
+                
+                arrows = {"north": "⬆️", "south": "⬇️", "east": "➡️", "west": "⬅️"}
+                arrow = arrows.get(stairs_direction, "🪜")
+                
+                print(f"\n[DRY-RUN] {arrow} SQM de escada detectado!")
+                if cooldown_enabled:
+                    print(f"[DRY-RUN] Simulando cooldown anti-loop de {stair_cooldown}s...")
+                self.logger.debug(f"[DRY-RUN] Movimento de escada simulado: {stairs_direction}")
+                
+                # Simulação mais rápida em dry-run
+                time.sleep(0.1)
+                
+                if validate_floor_change and expects_floor_change:
+                    print(f"[DRY-RUN] ✅ Simulando mudança de andar")
+                    # Simular mudança de Z
+                    if 'z' in target:
+                        new_z = target['z'] + 1 if stairs_direction in ['north', 'east'] else target['z'] - 1
+                        target['z'] = new_z
+                        self.mem.update_position(target)
+                        print(f"[DRY-RUN] Z simulado: {before_z or 0}→{new_z}")
+                
+                print("")
+            else:
+                time.sleep(0.05)  # Simulação rápida normal
             
             return True
         
@@ -736,16 +797,76 @@ class PathPlayer:
         while retry_count < max_retries:
             success = self.movement.move_to(target)
             
-            if success:
-                
-                # Atualizar posição atual
-                if not self.dry_run:
-                    try:
-                        self.current_pos = get_coordinates_from_memory(self.mem, self.config.config_path)
-                    except:
-                        self.current_pos = target.copy()
-                else:
+            # Atualizar posição atual sempre (sucesso ou falha)
+            if not self.dry_run:
+                try:
+                    self.current_pos = get_coordinates_from_memory(self.mem, self.config.config_path)
+                except:
                     self.current_pos = target.copy()
+            else:
+                self.current_pos = target.copy()
+            
+            # 🆕 APLICAR PROTEÇÕES DE ESCADA (independente de sucesso/falha)
+            if is_stair_move:
+                # Para escadas, verificar se houve mudança de Z (mais importante que posição exata)
+                if not self.dry_run and before_z is not None:
+                    try:
+                        current = get_coordinates_from_memory(self.mem, self.config.config_path)
+                        current_z = current.get('z')
+                        if current_z != before_z:
+                            # Mudança de andar detectada = escada funcionou
+                            success = True
+                            self.logger.info(f"🪜 Escada detectada: mudança Z:{before_z}→{current_z} (correção de sucesso)")
+                    except:
+                        pass
+            
+            if success:
+                # 🆕 APLICAR PROTEÇÕES DE ESCADA
+                if is_stair_move:
+                    # Obter configurações de escada
+                    stairs_config = self.config.get("stairs", {})
+                    cooldown_enabled = stairs_config.get("cooldown_enabled", True)
+                    stair_cooldown = stairs_config.get("stair_cooldown_seconds", 3.0)
+                    validate_floor_change = stairs_config.get("validate_floor_change", True)
+                    
+                    # Direção da escada para logs
+                    arrows = {"north": "⬆️", "south": "⬇️", "east": "➡️", "west": "⬅️"}
+                    arrow = arrows.get(stairs_direction, "🪜")
+                    
+                    print(f"\n{arrow} SQM de escada detectado!")
+                    self.logger.info(f"Movimento de escada executado: {stairs_direction} em ({target['x']}, {target['y']})")
+                    
+                    # Aplicar cooldown se habilitado
+                    if cooldown_enabled and stair_cooldown > 0:
+                        print(f"⏳ Aplicando cooldown anti-loop de {stair_cooldown}s...")
+                        time.sleep(stair_cooldown)
+                    else:
+                        # Pausa mínima para estabilização mesmo se cooldown desabilitado
+                        time.sleep(0.5)
+                    
+                    # 🆕 VALIDAR MUDANÇA DE ANDAR
+                    if validate_floor_change and expects_floor_change and before_z is not None and not self.dry_run:
+                        try:
+                            # Ler posição após cooldown para verificar mudança
+                            after_pos = get_coordinates_from_memory(self.mem, self.config.config_path)
+                            after_z = after_pos.get('z')
+                            
+                            if before_z == after_z:
+                                # Escada não funcionou
+                                self.logger.warning(f"⚠️ ESCADA NÃO FUNCIONOU! Z permaneceu: {before_z}")
+                                self.logger.warning(f"   Posição: ({after_pos.get('x')}, {after_pos.get('y')}, {after_z})")
+                                print(f"⚠️ Aviso: Escada pode não ter funcionado (Z: {before_z})")
+                            else:
+                                # Escada funcionou corretamente
+                                self.logger.info(f"✅ Escada funcionou corretamente: Z:{before_z}→{after_z}")
+                                print(f"✅ Mudança de andar confirmada: Z:{before_z}→{after_z}")
+                                
+                                # Atualizar posição atual com novo Z
+                                self.current_pos = after_pos
+                        except Exception as e:
+                            self.logger.warning(f"Erro ao validar mudança de andar: {e}")
+                    
+                    print("")  # Linha em branco para separar logs
                 
                 # Analytics: movimento bem-sucedido
                 if self.analytics_hook and start_pos:
@@ -921,6 +1042,7 @@ def main() -> None:
     parser.add_argument('-c', '--config', default='config/config.json', help="Arquivo de configuração")
     parser.add_argument('-d', '--debug', action='store_true', help="Ativar modo de debug")
     parser.add_argument('--no-mouse', action='store_true', help="Ignorar eventos de mouse no caminho")
+    parser.add_argument('--dry-run', action='store_true', help="Simular execução sem comandos reais")
     args = parser.parse_args()
     
     try:
@@ -977,7 +1099,7 @@ def main() -> None:
             return 1
             
         # Iniciar reprodução
-        player = PathPlayer(args.config, path_data, path_file)
+        player = PathPlayer(args.config, path_data, path_file, dry_run=args.dry_run)
         
             
         player.start()
