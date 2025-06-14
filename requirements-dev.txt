@@ -6,7 +6,7 @@ pytest==7.4.3
 pytest-cov==4.1.0        # Cobertura de código
 pytest-mock==3.12.0      # Facilita uso de mocks
 pytest-timeout==2.2.0    # Timeout para testes que travam
-pytest-xdist==3.5.0      # Execução paralela de testes
+pytest-xdist==3.7.0      # Execução paralela de testes
 
 # Análise de código
 pylint==3.0.3           # Linting
