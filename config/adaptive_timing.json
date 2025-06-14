@@ -1,0 +1,101 @@
+{
+  "adaptive_timing": {
+    "enabled": true,
+    "strategy": "conservative",
+    "measurement_interval": 1.0,
+    "cache_ttl": 5.0,
+    "min_confidence": 0.6,
+    "safety_margin": 1.2,
+    "adaptive_learning": true,
+    "max_lag_factor": 3.0,
+    "default_timeout": 5.0,
+    "detectors": {
+      "network": {
+        "enabled": true,
+        "target_hosts": [
+          "8.8.8.8",
+          "1.1.1.1",
+          "google.com"
+        ],
+        "measurement_window": 10,
+        "ping_timeout": 3.0,
+        "ping_count": 3
+      },
+      "system": {
+        "enabled": true,
+        "measurement_window": 20,
+        "cpu_weight": 0.4,
+        "memory_weight": 0.3,
+        "disk_weight": 0.2,
+        "network_weight": 0.1
+      },
+      "game": {
+        "enabled": true,
+        "game_window_region": null,
+        "frame_comparison_threshold": 1000,
+        "max_response_time": 5000
+      }
+    },
+    "optimizer": {
+      "strategy": "conservative",
+      "learning_rate": 0.1,
+      "safety_margin": 1.1,
+      "min_samples": 10,
+      "confidence_threshold": 0.8
+    },
+    "timing_profiles": {
+      "movement": {
+        "base_delay": 0.15,
+        "min_delay": 0.1,
+        "max_delay": 0.3,
+        "safety_margin": 1.05,
+        "priority": 1
+      },
+      "battle_attack": {
+        "base_delay": 0.8,
+        "min_delay": 0.3,
+        "max_delay": 3.0,
+        "safety_margin": 1.2,
+        "priority": 2
+      },
+      "item_use": {
+        "base_delay": 0.5,
+        "min_delay": 0.2,
+        "max_delay": 2.5,
+        "safety_margin": 1.15,
+        "priority": 1
+      },
+      "menu_navigation": {
+        "base_delay": 0.3,
+        "min_delay": 0.1,
+        "max_delay": 1.5,
+        "safety_margin": 1.0,
+        "priority": 1
+      },
+      "skill_cast": {
+        "base_delay": 1.0,
+        "min_delay": 0.5,
+        "max_delay": 4.0,
+        "safety_margin": 1.3,
+        "priority": 3
+      }
+    },
+    "analytics": {
+      "enabled": true,
+      "max_measurements": 10000,
+      "cache_ttl": 300,
+      "insights_threshold": 50,
+      "export_format": "json"
+    },
+    "integration": {
+      "battle_system": true,
+      "movement_system": true,
+      "auto_integrate": true
+    },
+    "logging": {
+      "level": "INFO",
+      "detailed_measurements": false,
+      "performance_warnings": true
+    }
+  }
+}

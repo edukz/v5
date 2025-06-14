@@ -1,0 +1,3 @@
+Method: basic
+Config: --psm 7 -c tessedit_char_whitelist=0123456789/
+OCR Text: '1746/3075'

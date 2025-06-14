@@ -1,0 +1,141 @@
+{
+  "waypoint_system": {
+    "enabled": true,
+    "auto_detect": false,
+    "auto_optimize": true,
+    "default_strategy": "balanced",
+    
+    "detection": {
+      "confidence_threshold": 0.7,
+      "min_distance_between_points": 50,
+      "detection_method": "hybrid",
+      "template_matching": {
+        "enabled": true,
+        "threshold": 0.8
+      },
+      "edge_detection": {
+        "enabled": true,
+        "canny_low": 50,
+        "canny_high": 150,
+        "min_area": 100,
+        "max_area": 10000
+      },
+      "color_analysis": {
+        "enabled": true,
+        "color_ranges": {
+          "battle": {
+            "lower": [0, 100, 100],
+            "upper": [10, 255, 255]
+          },
+          "boss": {
+            "lower": [120, 100, 100],
+            "upper": [130, 255, 255]
+          },
+          "farming": {
+            "lower": [20, 100, 100],
+            "upper": [30, 255, 255]
+          }
+        }
+      }
+    },
+    
+    "optimization": {
+      "cache_ttl": 300,
+      "map_width": 1920,
+      "map_height": 1080,
+      "movement_speed": 100,
+      "weights": {
+        "distance": 1.0,
+        "priority": 2.0,
+        "success_rate": 1.5,
+        "time": 1.2
+      }
+    },
+    
+    "battle_contexts": {
+      "default_timeout": 60.0,
+      "hp_threshold": 0.2,
+      "mp_threshold": 0.1,
+      "auto_flee": true,
+      "use_items": true,
+      
+      "type_configs": {
+        "battle": {
+          "max_duration": 60.0,
+              "auto_flee": true,
+          "use_items": true,
+          "hp_threshold": 0.3,
+          "mp_threshold": 0.2
+        },
+        "boss": {
+          "max_duration": 300.0,
+              "auto_flee": false,
+          "use_items": true,
+          "hp_threshold": 0.2,
+          "mp_threshold": 0.1
+        },
+        "farming": {
+          "max_duration": 30.0,
+              "auto_flee": true,
+          "use_items": false,
+          "hp_threshold": 0.5,
+          "mp_threshold": 0.3
+        },
+        "checkpoint": {
+          "max_duration": 5.0,
+              "auto_flee": false,
+          "use_items": false,
+          "hp_threshold": 0.1,
+          "mp_threshold": 0.1
+        },
+        "shop": {
+          "max_duration": 30.0,
+              "auto_flee": false,
+          "use_items": false,
+          "hp_threshold": 0.1,
+          "mp_threshold": 0.1
+        }
+      }
+    },
+    
+    "analytics": {
+      "enabled": true,
+      "max_measurements": 10000,
+      "cache_ttl": 300,
+      "insights_threshold": 20,
+      "export_format": "json"
+    },
+    
+    "integration": {
+      "battle_system": true,
+      "movement_system": true,
+      "gm_detection": true,
+      "auto_integrate": true,
+      
+      "event_hooks": {
+        "waypoint_reached": true,
+        "battle_started": true,
+        "battle_completed": true,
+        "route_started": true,
+        "route_completed": true,
+        "health_low": true,
+        "gm_detected": true
+      }
+    },
+    
+    "safety": {
+      "max_execution_time": 3600,
+      "max_waypoints_per_route": 50,
+      "min_delay_between_waypoints": 0.5,
+      "emergency_stop_on_gm": true,
+      "auto_flee_threshold": 0.2
+    },
+    
+    "logging": {
+      "level": "INFO",
+      "detailed_execution": false,
+      "performance_warnings": true,
+      "analytics_logging": true
+    }
+  }
+}

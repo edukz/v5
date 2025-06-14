@@ -1,0 +1,145 @@
+name: ✨ Feature Request
+description: Sugira uma nova funcionalidade para o PokeTibia Bot
+title: "[FEATURE] "
+labels: ["enhancement", "feature-request"]
+assignees: ["d3d0s"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por sugerir uma nova funcionalidade! Suas ideias ajudam a melhorar o bot.
+
+  - type: checkboxes
+    id: pre-check
+    attributes:
+      label: Verificações Pré-requisito
+      options:
+        - label: Busquei por requests similares existentes
+          required: true
+        - label: Esta funcionalidade não existe atualmente
+          required: true
+        - label: A funcionalidade está relacionada ao PokeTibia
+          required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Categoria da Funcionalidade
+      description: Em qual área sua sugestão se encaixa?
+      options:
+        - Sistema de Batalha
+        - Sistema de Heal
+        - GM Detection
+        - Analytics/Estatísticas
+        - Interface do Usuário
+        - Automação/Pathfinding
+        - Configurações
+        - Performance/Otimização
+        - Segurança
+        - Integração/API
+        - Documentação
+        - Outro
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Prioridade Sugerida
+      options:
+        - 🔥 Crítica (funcionalidade essencial)
+        - 🚀 Alta (muito útil)
+        - ⭐ Média (seria bom ter)
+        - 💡 Baixa (nice to have)
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Resumo da Funcionalidade
+      description: Descreva brevemente a funcionalidade solicitada
+      placeholder: "Adicionar suporte para..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema/Necessidade
+      description: Qual problema esta funcionalidade resolveria?
+      placeholder: "Atualmente é difícil/impossível..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solução Proposta
+      description: Como você imagina que essa funcionalidade funcionaria?
+      placeholder: |
+        A funcionalidade deveria:
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas Consideradas
+      description: Você pensou em outras formas de resolver este problema?
+      placeholder: "Tentei usar... mas não funcionou porque..."
+
+  - type: textarea
+    id: benefits
+    attributes:
+      label: Benefícios
+      description: Quais seriam os benefícios desta funcionalidade?
+      placeholder: |
+        - Melhoraria a eficiência em...
+        - Reduziria o tempo de...
+        - Permitiria fazer...
+
+  - type: textarea
+    id: use-cases
+    attributes:
+      label: Casos de Uso
+      description: Em quais situações esta funcionalidade seria útil?
+      placeholder: |
+        Cenário 1: Quando o jogador está...
+        Cenário 2: Durante...
+        Cenário 3: Para players que...
+
+  - type: checkboxes
+    id: implementation
+    attributes:
+      label: Considerações de Implementação
+      description: Marque os aspectos que você considera importantes
+      options:
+        - label: Deve ser compatível com versões antigas
+        - label: Precisa de interface gráfica
+        - label: Deve ser configurável pelo usuário
+        - label: Precisa ser testável automaticamente
+        - label: Deve funcionar em modo background
+        - label: Precisa de documentação detalhada
+
+  - type: textarea
+    id: mockup
+    attributes:
+      label: Mockup/Exemplo Visual
+      description: Se aplicável, descreva como a interface deveria ser
+      placeholder: |
+        Menu: [Nova Funcionalidade]
+        1. Opção A
+        2. Opção B
+        3. Configurações
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Informações Adicionais
+      description: Qualquer outra informação relevante
+      placeholder: "Links, screenshots, referências, etc."

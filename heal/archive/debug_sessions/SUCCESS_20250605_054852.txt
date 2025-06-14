@@ -1,0 +1,4 @@
+Method: enhanced
+Config: --psm 7 -c tessedit_char_whitelist=0123456789/
+Text: '4045/4045'
+Result: 4045/4045

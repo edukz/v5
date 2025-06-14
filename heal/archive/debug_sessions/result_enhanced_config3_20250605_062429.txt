@@ -1,0 +1,3 @@
+Method: enhanced
+Config: --psm 13 -c tessedit_char_whitelist=0123456789/
+OCR Text: '17463075'

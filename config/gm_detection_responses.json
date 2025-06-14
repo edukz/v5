@@ -1,0 +1,94 @@
+{
+    "enabled": true,
+    "debug_mode": false,
+    "response_profiles": {
+        "VISUAL": {
+            "enabled": true,
+            "actions": [],
+            "priority": "high",
+            "description": "GM visualmente detectado na tela"
+        },
+        "CHAT": {
+            "enabled": true,
+            "actions": [
+                "pause_bot",
+                "stealth",
+                "log",
+                "notification"
+            ],
+            "priority": "critical",
+            "description": "GM detectado via mensagem no chat"
+        },
+        "BEHAVIOR": {
+            "enabled": true,
+            "actions": [
+                "log",
+                "notification"
+            ],
+            "priority": "medium",
+            "description": "Comportamento suspeito detectado"
+        },
+        "ITEM": {
+            "enabled": true,
+            "actions": [
+                "screenshot",
+                "log"
+            ],
+            "priority": "low",
+            "description": "Item de GM detectado"
+        }
+    },
+    "actions": {
+        "pause_bot": {
+            "enabled": true,
+            "auto_resume_after": 0,
+            "show_countdown": true,
+            "description": "Pausa o bot automaticamente"
+        },
+        "screenshot": {
+            "enabled": true,
+            "capture_delay": 0.5,
+            "save_format": "png",
+            "include_timestamp": true,
+            "description": "Captura a tela como evidência"
+        },
+        "alert_sound": {
+            "enabled": false,
+            "sound_file": "alert.wav",
+            "volume": 0.5,
+            "repeat": 2,
+            "description": "Toca som de alerta"
+        },
+        "stealth": {
+            "enabled": true,
+            "actions": [
+                "random_movement",
+                "stop_attacking",
+                "change_behavior"
+            ],
+            "delay_range": [
+                2,
+                5
+            ],
+            "description": "Executa ações para parecer humano"
+        },
+        "notification": {
+            "enabled": true,
+            "show_popup": true,
+            "duration": 5,
+            "sound": true,
+            "description": "Mostra notificação visual"
+        },
+        "log": {
+            "enabled": true,
+            "detailed": true,
+            "save_evidence": true,
+            "description": "Registra detecção em arquivo"
+        }
+    },
+    "security": {
+        "cooldown_seconds": 30,
+        "max_responses_per_minute": 5,
+        "auto_exit_on_critical": false
+    }
+}

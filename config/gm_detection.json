@@ -1,0 +1,209 @@
+{
+    "enabled": true,
+    "detection_interval": 1.0,
+    "confidence_threshold": 0.7,
+    "visual": {
+        "enabled": true,
+        "check_names": true,
+        "check_outfits": true,
+        "check_effects": true,
+        "color_tolerance": 20,
+        "gm_colors": [
+            "#FF0000",
+            "#FFA500",
+            "#FFFF00"
+        ],
+        "gm_keywords": [
+            "GM",
+            "ADM",
+            "MOD",
+            "STAFF",
+            "TUTOR"
+        ]
+    },
+    "chat": {
+        "enabled": true,
+        "keywords": [
+            "game master",
+            "gm",
+            "staff",
+            "admin",
+            "moderator"
+        ],
+        "suspicious_commands": [
+            "/goto",
+            "/teleport",
+            "/kick",
+            "/ban"
+        ],
+        "check_private_messages": true,
+        "check_global_messages": true
+    },
+    "behavior": {
+        "enabled": true,
+        "teleport_detection": true,
+        "speed_threshold": 10,
+        "wall_walk_detection": true,
+        "following_threshold": 30,
+        "suspicious_distance": 100,
+        "invisible_time_threshold": 5,
+        "rapid_position_changes": 3
+    },
+    "item_detection": {
+        "enabled": true,
+        "detection_threshold": 0.6,
+        "template_threshold": 0.6,
+        "color_sensitivity": 30,
+        "item_sizes": {
+            "min_width": 10,
+            "max_width": 100,
+            "min_height": 10,
+            "max_height": 100
+        },
+        "item_filters": {
+            "enable_shape_filter": true,
+            "enable_color_filter": true,
+            "enable_size_filter": true
+        },
+        "item_templates": {
+            "verification_items": [],
+            "gm_markers": [],
+            "warning_icons": [],
+            "special_effects": []
+        }
+    },
+    "verification_handler": {
+        "enabled": true,
+        "template_threshold": 0.6,
+        "verification_wait_time": 3.0,
+        "pixel_per_sqm": 32,
+        "scan_interval": 2.0,
+        "game_center_x": 728,
+        "game_center_y": 350,
+        "auto_navigate": true,
+        "finish_battles_first": true,
+        "pause_cavebot": true,
+        "templates": [
+            "arrow_verification.png",
+            "gm_summon_arrow.png",
+            "item_verification.png",
+            "special_marker.png",
+            "verification_item.png"
+        ]
+    },
+    "response": {
+        "auto_pause": true,
+        "take_screenshot": true,
+        "play_alert_sound": true,
+        "show_popup": true,
+        "enable_stealth_mode": true,
+        "stealth_actions": [
+            "random_pause",
+            "inventory_check",
+            "chat_response"
+        ]
+    },
+    "item_templates": {
+        "verification_items": [
+            {
+                "name": "Seta Vermelha GM",
+                "description": "Seta vermelha típica de verificação",
+                "template_file": "arrow_verification.png",
+                "threshold": 0.8,
+                "enabled": true
+            },
+            {
+                "name": "Item de Verificação",
+                "description": "Item especial summonado por GM",
+                "template_file": "item_verification.png",
+                "threshold": 0.7,
+                "enabled": true
+            },
+            {
+                "name": "Marcador Especial",
+                "description": "Marcador de localização do GM",
+                "template_file": "special_marker.png",
+                "threshold": 0.75,
+                "enabled": true
+            }
+        ],
+        "gm_markers": [
+            {
+                "name": "Círculo Vermelho",
+                "description": "Círculo vermelho clássico de GM",
+                "color": "#FF0000",
+                "min_radius": 10,
+                "max_radius": 50,
+                "enabled": true
+            },
+            {
+                "name": "Círculo Laranja",
+                "description": "Círculo laranja de GM",
+                "color": "#FFA500",
+                "min_radius": 8,
+                "max_radius": 40,
+                "enabled": true
+            },
+            {
+                "name": "Marca de Posição",
+                "description": "Indicador de posição de GM",
+                "template_file": "gm_position_marker.png",
+                "threshold": 0.7,
+                "enabled": true
+            }
+        ],
+        "warning_icons": [
+            {
+                "name": "Aviso Vermelho",
+                "description": "Ícone de aviso vermelho",
+                "template_file": "warning_red.png",
+                "threshold": 0.8,
+                "priority": "high",
+                "enabled": true
+            },
+            {
+                "name": "Alerta Amarelo",
+                "description": "Ícone de alerta amarelo",
+                "template_file": "alert_yellow.png",
+                "threshold": 0.75,
+                "priority": "medium",
+                "enabled": true
+            },
+            {
+                "name": "Notificação Especial",
+                "description": "Notificação especial de GM",
+                "template_file": "special_notification.png",
+                "threshold": 0.7,
+                "priority": "high",
+                "enabled": true
+            }
+        ],
+        "special_effects": [
+            {
+                "name": "Aura Dourada",
+                "description": "Aura dourada de GM",
+                "color": "#FFD700",
+                "effect_type": "aura",
+                "min_size": 50,
+                "max_size": 150,
+                "enabled": true
+            },
+            {
+                "name": "Brilho Mágico",
+                "description": "Efeito de brilho mágico",
+                "template_file": "magic_glow.png",
+                "threshold": 0.6,
+                "effect_type": "glow",
+                "enabled": true
+            },
+            {
+                "name": "Partículas de Luz",
+                "description": "Partículas luminosas especiais",
+                "template_file": "light_particles.png",
+                "threshold": 0.65,
+                "effect_type": "particles",
+                "enabled": true
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "gm_summon_arrow",
+  "name": "Seta GM Summon",
+  "description": "Seta específica de summon GM",
+  "filename": "gm_summon_arrow.png",
+  "size": {
+    "width": 74,
+    "height": 72
+  },
+  "created_at": "C:\\Users\\edukz\\Desktop\\v3",
+  "capture_method": "drag_and_drop"
+}

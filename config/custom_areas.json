@@ -1,0 +1,94 @@
+{
+  "custom_areas": {
+    "visual_chat_principal": {
+      "id": "visual_chat_principal",
+      "name": "Chat Principal",
+      "area_type": "chat",
+      "bounds": {
+        "x": 214,
+        "y": 869,
+        "width": 1494,
+        "height": 127
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    },
+    "visual_lista_de_jogadores": {
+      "id": "visual_lista_de_jogadores",
+      "name": "Lista de Jogadores",
+      "area_type": "player_list",
+      "bounds": {
+        "x": 1731,
+        "y": 413,
+        "width": 180,
+        "height": 353
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    },
+    "visual_área_do_jogo": {
+      "id": "visual_área_do_jogo",
+      "name": "Área do Jogo",
+      "area_type": "game_area",
+      "bounds": {
+        "x": 200,
+        "y": 26,
+        "width": 1520,
+        "height": 798
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    },
+    "test_visual_area": {
+      "id": "test_visual_area",
+      "name": "Área de Teste Visual",
+      "area_type": "chat",
+      "bounds": {
+        "x": 100,
+        "y": 200,
+        "width": 300,
+        "height": 150
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    },
+    "visual_chat_teste_visual": {
+      "id": "visual_chat_teste_visual",
+      "name": "Chat Teste Visual",
+      "area_type": "chat",
+      "bounds": {
+        "x": 50,
+        "y": 400,
+        "width": 450,
+        "height": 180
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    },
+    "visual_teste_chat_visual": {
+      "id": "visual_teste_chat_visual",
+      "name": "Teste Chat Visual",
+      "area_type": "chat",
+      "bounds": {
+        "x": 150,
+        "y": 850,
+        "width": 1400,
+        "height": 120
+      },
+      "monitor": "primary",
+      "enabled": true,
+      "priority": 1,
+      "config": {}
+    }
+  }
+}

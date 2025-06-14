@@ -1,0 +1,13 @@
+# Dependências opcionais para funcionalidades avançadas
+# Use: pip install -r requirements-optional.txt
+
+# OCR para leitura de texto (pytesseract já está em requirements.txt como essencial)
+# easyocr>=1.7.0  # Alternativa ao pytesseract (já incluído em requirements.txt)
+
+# Pathfinding avançado para waypoints
+# pathfinding>=1.0.0  # Para funcionalidade completa do WaypointController
+# ALTERNATIVA: Implementação própria de A* (não requer dependência externa)
+
+# Funcionalidades experimentais
+# sounddevice>=0.4.6  # Para captura de áudio (futuro)
+# pynput>=1.7.6       # Input alternativo (futuro)

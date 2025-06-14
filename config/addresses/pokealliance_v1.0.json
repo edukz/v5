@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "client": "pokealliance",
+  "description": "Endereços de memória para PokeTibia Alliance",
+  "addresses": {
+    "player": {
+      "hp_current": {
+        "address": "0x00000000",
+        "type": "int32",
+        "description": "HP atual do jogador"
+      },
+      "hp_max": {
+        "address": "0x00000000", 
+        "type": "int32",
+        "description": "HP máximo do jogador"
+      },
+      "mana_current": {
+        "address": "0x00000000",
+        "type": "int32", 
+        "description": "Mana atual do jogador"
+      },
+      "mana_max": {
+        "address": "0x00000000",
+        "type": "int32",
+        "description": "Mana máxima do jogador"
+      },
+      "position_x": {
+        "address": "0x00000000",
+        "type": "int32",
+        "description": "Posição X do jogador"
+      },
+      "position_y": {
+        "address": "0x00000000", 
+        "type": "int32",
+        "description": "Posição Y do jogador"
+      },
+      "position_z": {
+        "address": "0x00000000",
+        "type": "int32",
+        "description": "Posição Z do jogador"
+      }
+    },
+    "game": {
+      "logged_in": {
+        "address": "0x00000000",
+        "type": "bool",
+        "description": "Status de login"
+      },
+      "battle_mode": {
+        "address": "0x00000000",
+        "type": "int32",
+        "description": "Modo de batalha atual"
+      }
+    }
+  },
+  "offsets": {
+    "player_base": "0x00000000",
+    "game_state": "0x00000000"
+  },
+  "notes": [
+    "Endereços placeholder - precisam ser configurados para o cliente específico",
+    "Use ferramentas como Cheat Engine para encontrar os endereços corretos",
+    "Endereços podem mudar com atualizações do cliente"
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "description": "Configuração centralizada do sistema de logs",
+  "paths": {
+    "base": "logs",
+    "application": {
+      "main": "logs/application/main",
+      "battle": "logs/application/battle",
+      "capture": "logs/application/capture", 
+      "gm_detection": "logs/application/gm_detection",
+      "analytics": "logs/application/analytics"
+    },
+    "data": {
+      "metrics": "logs/data/metrics",
+      "reports_daily": "logs/data/reports/daily",
+      "reports_sessions": "logs/data/reports/sessions",
+      "cache": "logs/data/cache"
+    },
+    "visual": {
+      "capture_detections": "logs/visual/capture/detections",
+      "capture_screenshots": "logs/visual/capture/screenshots",
+      "gm_detection": "logs/visual/gm_detection", 
+      "tests": "logs/visual/tests"
+    },
+    "archives": "logs/archives"
+  },
+  "files": {
+    "main_log": "logs/application/main/poketibia_bot.log",
+    "battle_log": "logs/application/battle/battle_detector.log",
+    "capture_log": "logs/application/capture/capture_system.log",
+    "gm_log": "logs/application/gm_detection/gm_detector.log",
+    "analytics_log": "logs/application/analytics/analytics.log"
+  },
+  "naming_conventions": {
+    "timestamp_format": "YYYY-MM-DD_HH-MM-SS",
+    "log_extension": ".log",
+    "metrics_extension": ".json",
+    "visual_extension": ".png",
+    "archive_extension": ".tar.gz"
+  },
+  "rotation": {
+    "main_log": {
+      "max_size": "10MB",
+      "backup_count": 5,
+      "retention_days": 30
+    },
+    "visual_logs": {
+      "max_size": "100MB",
+      "retention_days": 7,
+      "auto_compress": true
+    },
+    "metrics": {
+      "retention_days": 90,
+      "auto_archive": true
+    }
+  },
+  "cleanup": {
+    "enabled": true,
+    "schedule": "daily",
+    "max_total_size": "500MB",
+    "emergency_cleanup_threshold": "1GB"
+  }
+}

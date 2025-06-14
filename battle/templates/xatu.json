@@ -1,0 +1,13 @@
+{
+  "name": "xatu",
+  "created_at": "2025-06-03T14:30:00Z",
+  "dimensions": {
+    "width": 21,
+    "height": 29
+  },
+  "quality_score": 0.27667528895180954,
+  "contrast": 55.33505779036191,
+  "features_count": 0,
+  "recommended_threshold": 0.6,
+  "scale_variants": true
+}

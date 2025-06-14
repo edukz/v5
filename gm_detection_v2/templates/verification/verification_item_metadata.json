@@ -1,0 +1,12 @@
+{
+  "type": "verification_item",
+  "name": "Item Genérico",
+  "description": "Item genérico de verificação",
+  "filename": "verification_item.png",
+  "size": {
+    "width": 71,
+    "height": 70
+  },
+  "created_at": "C:\\Users\\edukz\\Desktop\\v3",
+  "capture_method": "drag_and_drop"
+}

@@ -1,0 +1,21 @@
+{
+  "hp_region": [
+    1806,
+    262,
+    103,
+    19
+  ],
+  "heal_threshold": 0.3,
+  "check_interval": 2.0,
+  "heal_cooldown": 5.0,
+  "heal_pokemon_key": "9",
+  "attack_pokemon_key": "7",
+  "heal_skill_key": "F8",
+  "cooldown_reset_key": "SPACE",
+  "clear_attack_key": "R",
+  "max_clear_attempts": 5,
+  "clear_interval": 0.8,
+  "tesseract_path": null,
+  "ocr_config": "--psm 6 -c tessedit_char_whitelist=0123456789/",
+  "debug_mode": false
+}

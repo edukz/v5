@@ -1,0 +1,139 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller files
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE files
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# PokeTibia Bot specific logs
+logs/*.log
+logs/application/**/*.log
+logs/data/metrics/*.txt
+logs/visual/**/*.png
+cavebot.log
+poketibia_bot.log
+
+# User data and saved states
+saved_states/
+paths/*.json
+favorites/*.json
+analytics/data/*.json
+!analytics/data/.gitkeep
+
+# Temporary files
+*.tmp
+*.temp
+.temp/
+temp/
+test_*.json
+temp_*.json
+
+# Cache files
+.cache/
+cache/
+__cache__/
+movement/pathfinding/cache/
+
+# Debug and capture files
+heal/debug_images/*.png
+heal/debug_images/*.txt
+battle/debug/
+gm_detection_v2/debug/
+*.screenshot.png
+*_temp.png
+capture/temp/
+
+# Configuration backups and sensitive files
+config/*.backup
+config/*.bak
+*.backup
+config.local.json
+*.local.json
+config/address_profiles.json
+battle/battle_config.json
+battle/battle_system_config.json
+
+# Build artifacts
+build/
+dist/
+*.exe
+
+# Security sensitive files
+*.key
+*.pem
+secrets.json
+credentials.json
+
+# Generated optimization files
+*_optimized_*.json
+*.csv
+
+# CI/CD and health reports
+health_report.json
+bandit-report.json

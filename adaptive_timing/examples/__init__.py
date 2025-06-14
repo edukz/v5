@@ -1,0 +1,1 @@
+"""Exemplos de uso do sistema de timing adaptativo."""

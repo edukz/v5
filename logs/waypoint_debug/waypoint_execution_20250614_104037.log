@@ -1,0 +1,47 @@
+10:40:37.835 | INFO     | ================================================================================
+10:40:37.835 | INFO     | WAYPOINT EXECUTION LOG - SISTEMA DE DEBUG ATIVO
+10:40:37.835 | INFO     | ================================================================================
+10:40:37.971 | INFO     | PATH EXECUTION STARTED - Total waypoints: 21
+10:40:37.971 | INFO     | Starting from index: 0
+10:40:37.972 | INFO     | [0.0s] #000/021 | STARTING     | move     | Target: (3156, 2245, 6) | Current: {'x': 3156, 'y': 2245, 'z': 6}
+10:40:37.972 | INFO     | [0.0s] #000/021 | SUCCESS      | move     | Target: (3156, 2245, 6) | Current: {'x': 3156, 'y': 2245, 'z': 6}
+10:40:37.972 | INFO     | [0.0s] #001/021 | STARTING     | move     | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2245, 'z': 6}
+10:40:38.206 | INFO     | [0.2s] #001/021 | SUCCESS      | move     | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6} [MOVED: {'x': 3156, 'y': 2245, 'z': 6} → {'x': 3156, 'y': 2244, 'z': 6}]
+10:40:38.206 | INFO     | [0.2s] #002/021 | STARTING     | move     | Target: (3156, 2243, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+10:40:38.438 | INFO     | [0.5s] #002/021 | SUCCESS      | move     | Target: (3156, 2243, 6) | Current: {'x': 3156, 'y': 2243, 'z': 6} [MOVED: {'x': 3156, 'y': 2244, 'z': 6} → {'x': 3156, 'y': 2243, 'z': 6}]
+10:40:38.438 | INFO     | [0.5s] #003/021 | STARTING     | move     | Target: (3156, 2242, 6) | Current: {'x': 3156, 'y': 2243, 'z': 6}
+10:40:38.670 | INFO     | [0.7s] #003/021 | SUCCESS      | move     | Target: (3156, 2242, 6) | Current: {'x': 3156, 'y': 2242, 'z': 6} [MOVED: {'x': 3156, 'y': 2243, 'z': 6} → {'x': 3156, 'y': 2242, 'z': 6}]
+10:40:38.670 | INFO     | [0.7s] #004/021 | STARTING     | stairs   | Target: (3156, 2242, 6) | Current: {'x': 3156, 'y': 2242, 'z': 6}
+10:40:38.671 | INFO     | [0.7s] #004/021 | STAIRS_MARK  | stairs   | Target: (3156, 2242, 6) | Current: {'x': 3156, 'y': 2242, 'z': 6} | Direction: east
+10:40:38.671 | INFO     | [0.7s] #005/021 | STARTING     | move     | Target: (3157, 2242, 6) | Current: {'x': 3156, 'y': 2242, 'z': 6}
+10:40:40.609 | INFO     | [2.6s] #005/021 | FAILED       | move     | Target: (3157, 2242, 6) | Current: {'x': 3157, 'y': 2241, 'z': 5} [MOVED: {'x': 3156, 'y': 2242, 'z': 6} → {'x': 3157, 'y': 2241, 'z': 5}]
+10:40:40.609 | INFO     | [2.6s] #006/021 | STARTING     | move     | Target: (3157, 2241, 5) | Current: {'x': 3157, 'y': 2241, 'z': 5}
+10:40:40.609 | INFO     | [2.6s] #006/021 | SUCCESS      | move     | Target: (3157, 2241, 5) | Current: {'x': 3157, 'y': 2241, 'z': 5}
+10:40:40.609 | INFO     | [2.6s] #007/021 | STARTING     | move     | Target: (3158, 2241, 5) | Current: {'x': 3157, 'y': 2241, 'z': 5}
+10:40:40.842 | INFO     | [2.9s] #007/021 | SUCCESS      | move     | Target: (3158, 2241, 5) | Current: {'x': 3158, 'y': 2241, 'z': 5} [MOVED: {'x': 3157, 'y': 2241, 'z': 5} → {'x': 3158, 'y': 2241, 'z': 5}]
+10:40:40.842 | INFO     | [2.9s] #008/021 | STARTING     | move     | Target: (3158, 2242, 5) | Current: {'x': 3158, 'y': 2241, 'z': 5}
+10:40:41.074 | INFO     | [3.1s] #008/021 | SUCCESS      | move     | Target: (3158, 2242, 5) | Current: {'x': 3158, 'y': 2242, 'z': 5} [MOVED: {'x': 3158, 'y': 2241, 'z': 5} → {'x': 3158, 'y': 2242, 'z': 5}]
+10:40:41.074 | INFO     | [3.1s] #009/021 | STARTING     | move     | Target: (3158, 2243, 5) | Current: {'x': 3158, 'y': 2242, 'z': 5}
+10:40:41.307 | INFO     | [3.3s] #009/021 | SUCCESS      | move     | Target: (3158, 2243, 5) | Current: {'x': 3158, 'y': 2243, 'z': 5} [MOVED: {'x': 3158, 'y': 2242, 'z': 5} → {'x': 3158, 'y': 2243, 'z': 5}]
+10:40:41.307 | INFO     | [3.3s] #010/021 | STARTING     | move     | Target: (3158, 2244, 5) | Current: {'x': 3158, 'y': 2243, 'z': 5}
+10:40:41.540 | INFO     | [3.6s] #010/021 | SUCCESS      | move     | Target: (3158, 2244, 5) | Current: {'x': 3158, 'y': 2244, 'z': 5} [MOVED: {'x': 3158, 'y': 2243, 'z': 5} → {'x': 3158, 'y': 2244, 'z': 5}]
+10:40:41.540 | INFO     | [3.6s] #011/021 | STARTING     | move     | Target: (3158, 2245, 5) | Current: {'x': 3158, 'y': 2244, 'z': 5}
+10:40:41.772 | INFO     | [3.8s] #011/021 | SUCCESS      | move     | Target: (3158, 2245, 5) | Current: {'x': 3158, 'y': 2245, 'z': 5} [MOVED: {'x': 3158, 'y': 2244, 'z': 5} → {'x': 3158, 'y': 2245, 'z': 5}]
+10:40:41.772 | INFO     | [3.8s] #012/021 | STARTING     | move     | Target: (3157, 2245, 5) | Current: {'x': 3158, 'y': 2245, 'z': 5}
+10:40:42.005 | INFO     | [4.0s] #012/021 | SUCCESS      | move     | Target: (3157, 2245, 5) | Current: {'x': 3157, 'y': 2245, 'z': 5} [MOVED: {'x': 3158, 'y': 2245, 'z': 5} → {'x': 3157, 'y': 2245, 'z': 5}]
+10:40:42.005 | INFO     | [4.0s] #013/021 | STARTING     | move     | Target: (3157, 2244, 5) | Current: {'x': 3157, 'y': 2245, 'z': 5}
+10:40:42.238 | INFO     | [4.3s] #013/021 | SUCCESS      | move     | Target: (3157, 2244, 5) | Current: {'x': 3157, 'y': 2244, 'z': 5} [MOVED: {'x': 3157, 'y': 2245, 'z': 5} → {'x': 3157, 'y': 2244, 'z': 5}]
+10:40:42.238 | INFO     | [4.3s] #014/021 | STARTING     | move     | Target: (3157, 2243, 5) | Current: {'x': 3157, 'y': 2244, 'z': 5}
+10:40:42.490 | INFO     | [4.5s] #014/021 | SUCCESS      | move     | Target: (3157, 2243, 5) | Current: {'x': 3157, 'y': 2243, 'z': 5} [MOVED: {'x': 3157, 'y': 2244, 'z': 5} → {'x': 3157, 'y': 2243, 'z': 5}]
+10:40:42.490 | INFO     | [4.5s] #015/021 | STARTING     | stairs   | Target: (3157, 2243, 5) | Current: {'x': 3157, 'y': 2243, 'z': 5}
+10:40:42.491 | INFO     | [4.5s] #015/021 | STAIRS_MARK  | stairs   | Target: (3157, 2243, 5) | Current: {'x': 3157, 'y': 2243, 'z': 5} | Direction: north
+10:40:42.491 | INFO     | [4.5s] #016/021 | STARTING     | move     | Target: (3157, 2242, 5) | Current: {'x': 3157, 'y': 2243, 'z': 5}
+10:40:44.429 | INFO     | [6.5s] #016/021 | FAILED       | move     | Target: (3157, 2242, 5) | Current: {'x': 3157, 'y': 2243, 'z': 6} [MOVED: {'x': 3157, 'y': 2243, 'z': 5} → {'x': 3157, 'y': 2243, 'z': 6}]
+10:40:44.429 | INFO     | [6.5s] #017/021 | STARTING     | move     | Target: (3157, 2243, 6) | Current: {'x': 3157, 'y': 2243, 'z': 6}
+10:40:44.429 | INFO     | [6.5s] #017/021 | SUCCESS      | move     | Target: (3157, 2243, 6) | Current: {'x': 3157, 'y': 2243, 'z': 6}
+10:40:44.429 | INFO     | [6.5s] #018/021 | STARTING     | move     | Target: (3157, 2244, 6) | Current: {'x': 3157, 'y': 2243, 'z': 6}
+10:40:44.661 | INFO     | [6.7s] #018/021 | SUCCESS      | move     | Target: (3157, 2244, 6) | Current: {'x': 3157, 'y': 2244, 'z': 6} [MOVED: {'x': 3157, 'y': 2243, 'z': 6} → {'x': 3157, 'y': 2244, 'z': 6}]
+10:40:44.661 | INFO     | [6.7s] #019/021 | STARTING     | move     | Target: (3157, 2245, 6) | Current: {'x': 3157, 'y': 2244, 'z': 6}
+10:40:44.893 | INFO     | [6.9s] #019/021 | SUCCESS      | move     | Target: (3157, 2245, 6) | Current: {'x': 3157, 'y': 2245, 'z': 6} [MOVED: {'x': 3157, 'y': 2244, 'z': 6} → {'x': 3157, 'y': 2245, 'z': 6}]
+10:40:44.893 | INFO     | [6.9s] #020/021 | STARTING     | move     | Target: (3156, 2245, 6) | Current: {'x': 3157, 'y': 2245, 'z': 6}
+10:40:45.126 | INFO     | [7.2s] #020/021 | SUCCESS      | move     | Target: (3156, 2245, 6) | Current: {'x': 3156, 'y': 2245, 'z': 6} [MOVED: {'x': 3157, 'y': 2245, 'z': 6} → {'x': 3156, 'y': 2245, 'z': 6}]

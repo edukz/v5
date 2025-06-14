@@ -1,0 +1,3 @@
+Method: enhanced
+Config: --psm 8
+OCR Text: '{"1746]'3075 |'

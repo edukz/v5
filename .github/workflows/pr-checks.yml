@@ -1,0 +1,165 @@
+name: Pull Request Checks
+
+on:
+  pull_request:
+    branches: [ master, main ]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  pr-validation:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.8'
+        
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r requirements-dev.txt
+        
+    - name: Check for breaking changes
+      run: |
+        echo "🔍 Verificando mudanças críticas..."
+        git diff --name-only origin/master..HEAD | findstr /I "start_bot.py config.json requirements.txt" && echo "⚠️ Arquivos críticos modificados" || echo "✅ Nenhum arquivo crítico modificado"
+        
+    - name: Validate imports
+      run: |
+        echo "📦 Validando imports..."
+        python -c "
+        import sys
+        try:
+            import bot_core
+            import heal  
+            import battle
+            import analytics
+            print('✅ Todos os imports principais OK')
+        except Exception as e:
+            print(f'❌ Erro de import: {e}')
+            sys.exit(1)
+        "
+        
+    - name: Run critical tests only
+      run: |
+        echo "🧪 Executando testes críticos..."
+        python -m pytest tests/test_health_check.py -v
+        python -m pytest tests/test_config_utils.py -v
+        python -m pytest tests/test_analytics.py -v
+        
+    - name: Check code quality
+      run: |
+        echo "📏 Verificando qualidade do código..."
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics --exclude=archive/,logs/,saved_states/
+        
+    - name: Check for TODO/FIXME comments
+      run: |
+        echo "📝 Verificando TODOs e FIXMEs..."
+        findstr /R /N "TODO\|FIXME\|XXX\|HACK" *.py */*.py 2>nul || echo "✅ Nenhum TODO/FIXME encontrado"
+        
+    - name: Validate configuration files
+      run: |
+        echo "⚙️ Validando arquivos de configuração..."
+        python -c "
+        import json
+        import sys
+        
+        configs = [
+            'config/config.json',
+            'config/heal_config.json', 
+            'config/gm_detection.json',
+            'config/cache_config.json'
+        ]
+        
+        for config_file in configs:
+            try:
+                with open(config_file, 'r') as f:
+                    json.load(f)
+                print(f'✅ {config_file} válido')
+            except FileNotFoundError:
+                print(f'⚠️ {config_file} não encontrado')
+            except json.JSONDecodeError as e:
+                print(f'❌ {config_file} inválido: {e}')
+                sys.exit(1)
+        "
+        
+    - name: Check for logging consistency  
+      run: |
+        echo "📊 Verificando consistência de logging..."
+        findstr /R /N "print(" *.py */*.py 2>nul | findstr /V "# UI:" && echo "⚠️ Encontrados prints não migrados" || echo "✅ Logging consistente"
+        
+    - name: Performance check
+      run: |
+        echo "⚡ Verificação básica de performance..."
+        python -c "
+        import time
+        start = time.time()
+        
+        # Test import speed
+        import bot_core
+        import heal
+        import battle
+        
+        end = time.time()
+        import_time = end - start
+        
+        if import_time > 5.0:
+            print(f'⚠️ Imports lentos: {import_time:.2f}s')
+        else:
+            print(f'✅ Imports rápidos: {import_time:.2f}s')
+        "
+        
+    - name: Comment PR with status
+      uses: actions/github-script@v6
+      if: always()
+      with:
+        script: |
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+          
+          const botComment = comments.find(comment => 
+            comment.user.type === 'Bot' && comment.body.includes('🤖 PR Validation')
+          );
+          
+          const body = `## 🤖 PR Validation Results
+          
+          ✅ **Pull Request verificado automaticamente**
+          
+          ### Verificações executadas:
+          - 📦 Validação de imports
+          - 🧪 Testes críticos  
+          - 📏 Qualidade de código
+          - ⚙️ Configurações válidas
+          - 📊 Consistência de logging
+          - ⚡ Performance básica
+          
+          ### Status: ${{ job.status }}
+          
+          > Executado em: ${{ github.event.pull_request.head.sha }}
+          `;
+          
+          if (botComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: botComment.id,
+              body: body
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+          }

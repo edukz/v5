@@ -1,0 +1,3 @@
+Method: basic
+Config: --psm 8
+OCR Text: '3075 / 3075'

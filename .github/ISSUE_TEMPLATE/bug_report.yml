@@ -1,0 +1,136 @@
+name: 🐛 Bug Report
+description: Reporte um bug no PokeTibia Bot
+title: "[BUG] "
+labels: ["bug", "needs-triage"]
+assignees: ["d3d0s"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar um bug! Por favor, forneça o máximo de detalhes possível.
+
+  - type: checkboxes
+    id: pre-check
+    attributes:
+      label: Verificações Pré-requisito
+      description: Confirme que você verificou estes itens antes de reportar
+      options:
+        - label: Busquei por issues similares existentes
+          required: true
+        - label: Li a documentação e guias disponíveis
+          required: true
+        - label: Testei com a versão mais recente
+          required: true
+
+  - type: dropdown
+    id: version
+    attributes:
+      label: Versão do Bot
+      description: Qual versão você está usando?
+      options:
+        - v3.0.0 (Latest)
+        - v2.x.x (Legacy)
+        - Desenvolvimento (GitHub)
+        - Não sei
+    validations:
+      required: true
+
+  - type: dropdown
+    id: system
+    attributes:
+      label: Sistema Afetado
+      description: Em qual sistema o bug ocorre?
+      multiple: true
+      options:
+        - Sistema de Batalha
+        - Sistema de Heal
+        - GM Detection v2.0
+        - Analytics
+        - Gravação/Reprodução de Caminhos
+        - Interface/Menu
+        - Configurações
+        - Sistema de Cache
+        - Outro
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do Bug
+      description: Descreva claramente o que está acontecendo
+      placeholder: "O bot trava quando..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento Esperado
+      description: O que você esperava que acontecesse?
+      placeholder: "Eu esperava que o bot..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para Reproduzir
+      description: Como reproduzir o bug?
+      placeholder: |
+        1. Abra o bot
+        2. Vá para o menu...
+        3. Clique em...
+        4. O erro acontece
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs/Erro
+      description: Cole aqui qualquer log ou mensagem de erro
+      render: text
+      placeholder: |
+        [2025-01-06 13:00:00] ERROR: ...
+        Traceback (most recent call last):
+        ...
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema Operacional
+      options:
+        - Windows 11
+        - Windows 10
+        - Windows 8.1
+        - Outro
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Versão do Python
+      description: "Execute `python --version` no terminal"
+      placeholder: "Python 3.8.10"
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuração Relevante
+      description: Compartilhe configurações relevantes (remova informações sensíveis)
+      render: json
+      placeholder: |
+        {
+          "battle_system": {
+            "enabled": true,
+            ...
+          }
+        }
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Informações Adicionais
+      description: Qualquer outra informação útil
+      placeholder: "Screenshots, configurações do jogo, etc."

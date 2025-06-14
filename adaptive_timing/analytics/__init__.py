@@ -1,0 +1,1 @@
+"""Sistema de analytics para timing adaptativo."""

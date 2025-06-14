@@ -1,0 +1,12 @@
+{
+  "type": "item_verification",
+  "name": "Item de Verificação",
+  "description": "Item (não-seta) usado para verificação",
+  "filename": "item_verification.png",
+  "size": {
+    "width": 75,
+    "height": 74
+  },
+  "created_at": "C:\\Users\\edukz\\Desktop\\v3",
+  "capture_method": "drag_and_drop"
+}

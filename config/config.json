@@ -1,0 +1,97 @@
+{
+  "module_name": "PokeAlliance_dx.exe",
+  "record_interval": 0.1,
+  "playback_delay": 0.2,
+  "playback_timeout": 2.5,
+  "wait_poll_interval": 0.005,
+  "include_z": true,
+  "hotkeys": {
+    "start_stop": "F8",
+    "pause_resume": "F9",
+    "toggle_mouse": "F10"
+  },
+  "debug": false,
+  "log_level": "INFO",
+  "min_movement_distance": 1,
+  "pointer_chains": {
+    "x": {
+      "base_offset": 17459164,
+      "offsets": []
+    },
+    "y": {
+      "base_offset": 17459168,
+      "offsets": []
+    },
+    "z": {
+      "base_offset": 17459172,
+      "offsets": []
+    }
+  },
+  "record_mouse": true,
+  "min_mouse_interval": 0.3,
+  "mouse_click_delay": 0.2,
+  "battle": {
+    "enabled": false,
+    "detection": {
+      "region": [
+        1727,
+        374,
+        187,
+        345
+      ],
+      "min_pokemon_threshold": 5,
+      "max_pokemon_threshold": 20,
+      "detection_interval": 0.5,
+      "confidence_threshold": 0.75
+    },
+    "combat": {
+      "attack_keys": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "support_keys": [
+        "space"
+      ],
+      "attack_interval": 0.8,
+      "cycle_delay": 1.0,
+      "max_battle_duration": 300.0
+    },
+    "integration": {
+      "pause_movement": true,
+      "auto_capture_after_battle": false,
+      "resume_delay": 1.0
+    },
+    "templates": {
+      "path": "battle/templates",
+      "auto_scale": true,
+      "cache_enabled": true
+    }
+  },
+  "movement": {
+    "movement_wait_time": 0.15,
+    "post_move_delay": 0.03,
+    "obstacle_reaction_time": 0.05,
+    "enable_random_variation": true,
+    "variation_factor": 0.03,
+    "adaptive_timing_enabled": true,
+    "playback_mode": true,
+    "max_retry_attempts": 3,
+    "stuck_threshold": 5,
+    "pathfinding_enabled": true,
+    "humanize_movement": true,
+    "precision_mode": "balanced"
+  },
+  "playback": {
+    "playback_delay": 0.15,
+    "playback_timeout": 1.5,
+    "use_precise_timing": true,
+    "ignore_minor_delays": true,
+    "retry_on_failure": true,
+    "max_retries": 2,
+    "adaptive_playback": true,
+    "humanize_timing": true
+  }
+}

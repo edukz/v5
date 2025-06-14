@@ -1,0 +1,13 @@
+{
+  "name": "ponyta",
+  "created_at": "2025-06-03T14:30:00Z",
+  "dimensions": {
+    "width": 20,
+    "height": 31
+  },
+  "quality_score": 0.27483334937223175,
+  "contrast": 54.96666987444635,
+  "features_count": 0,
+  "recommended_threshold": 0.6,
+  "scale_variants": true
+}

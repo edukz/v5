@@ -1,0 +1,1 @@
+"""Módulo core do sistema de timing adaptativo."""

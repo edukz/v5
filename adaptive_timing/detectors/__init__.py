@@ -1,0 +1,1 @@
+"""Detectores de latência para o sistema de timing adaptativo."""

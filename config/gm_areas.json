@@ -1,0 +1,22 @@
+{
+  "areas": [
+    {
+      "name": "Chat",
+      "x": 213,
+      "y": 865,
+      "width": 650,
+      "height": 134,
+      "enabled": true,
+      "description": ""
+    },
+    {
+      "name": "TELA",
+      "x": 200,
+      "y": 24,
+      "width": 1516,
+      "height": 801,
+      "enabled": false,
+      "description": "Tela cheia"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+"""Sistema de integração do timing adaptativo com sistemas existentes."""

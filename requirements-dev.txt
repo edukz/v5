@@ -1,0 +1,30 @@
+# Dependências de desenvolvimento e testes para o PokeTibia Bot
+# Instalar com: pip install -r requirements-dev.txt
+
+# Framework de testes
+pytest==7.4.3
+pytest-cov==4.1.0        # Cobertura de código
+pytest-mock==3.12.0      # Facilita uso de mocks
+pytest-timeout==2.2.0    # Timeout para testes que travam
+pytest-xdist==3.5.0      # Execução paralela de testes
+
+# Análise de código
+pylint==3.0.3           # Linting
+black==23.12.1          # Formatação de código
+isort==5.13.2           # Organização de imports
+flake8==7.0.0           # Verificação de estilo
+
+# Ferramentas de desenvolvimento
+ipython==8.19.0         # Shell interativo melhorado
+ipdb==0.13.13           # Debugger melhorado
+
+# Documentação
+sphinx==7.2.6           # Geração de documentação
+sphinx-rtd-theme==2.0.0 # Tema ReadTheDocs
+
+# Type checking
+mypy==1.8.0             # Verificação de tipos
+
+# Dependências de teste específicas
+responses==0.24.1       # Mock de requisições HTTP
+freezegun==1.4.0        # Mock de tempo/datas
