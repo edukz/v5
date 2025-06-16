@@ -17,7 +17,7 @@ import logging
 # Adicionar diretório raiz ao path
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class LogCleanupManager:

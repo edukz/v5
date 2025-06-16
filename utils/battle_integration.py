@@ -10,7 +10,7 @@ de caminhos.
 import time
 import threading
 from typing import Optional, Dict, Any
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from bot_core.controllers.battle_controller import BattleController
 
 

@@ -17,7 +17,7 @@ from gm_detection_v2.core.entities.gm_profile import GMProfile
 from gm_detection_v2.core.interfaces.detectors import IDetector, IDetectorFactory
 from gm_detection_v2.core.interfaces.repositories import IAreaRepository, IGMProfileRepository, IDetectionHistoryRepository
 from gm_detection_v2.core.interfaces.services import IEventService, ICacheService, IResponseService
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors
 
 

@@ -12,8 +12,8 @@ from typing import Optional, Tuple, Callable
 import json
 import os
 import logging
-from utils.logging_utils import setup_logger
-from utils.ui_logger import info, error
+from utils.unified_logging import setup_logger
+from utils.unified_logging import get_ui_logger
 
 # Importação condicional do tkinter
 try:

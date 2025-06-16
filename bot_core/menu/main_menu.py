@@ -129,9 +129,14 @@ class MainMenu(BaseMenu):
     
     def _exit(self):
         """Sai do programa."""
-        if self.confirm_action("Tem certeza que deseja sair?"):
-            print("\n👋 Obrigado por usar o PokeTibia Bot!")
-            print("   Até a próxima!\n")
-            self.logger.info("Bot finalizado pelo usuário")
-            return False  # Retorna False para sair do loop
-        return True  # Continua no menu
+        try:
+            if self.confirm_action("Tem certeza que deseja sair?"):
+                print("\n👋 Obrigado por usar o PokeTibia Bot!")
+                print("   Até a próxima!\n")
+                self.logger.info("Bot finalizado pelo usuário")
+                return False  # Retorna False para sair do loop
+        except (KeyboardInterrupt, EOFError):
+            print("\n\n👋 Saindo do bot...")
+            self.logger.info("Bot finalizado por interrupção")
+            return False  # Sair quando há interrupção
+        return True  # Continua no menu apenas se explicitamente cancelado

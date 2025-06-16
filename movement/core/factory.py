@@ -13,7 +13,7 @@ from .strategies import (
     DirectMovementStrategy, PathfindingMovementStrategy,
     CautiousMovementStrategy, TurboMovementStrategy
 )
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_module_logger
 
 
 class MovementFactory:
@@ -40,7 +40,7 @@ class MovementFactory:
         Returns:
             MovementEngine configurado
         """
-        logger = get_logger(__name__)
+        logger = get_module_logger(__name__, "MovementFactory")
         
         # Criar componentes
         position_provider = MemoryPositionProvider(memory_manager, config)
@@ -139,7 +139,7 @@ class MovementFactory:
         Returns:
             MovementEngine configurado com estratégia
         """
-        logger = get_logger(__name__)
+        logger = get_module_logger(__name__, "MovementFactory")
         
         # Criar estratégia se foi passado como string
         if isinstance(strategy, str):
@@ -203,7 +203,7 @@ class MovementFactory:
         Returns:
             Instância da estratégia
         """
-        logger = get_logger(__name__)
+        logger = get_module_logger(__name__, "MovementFactory")
         strategy_config = config or {}
         
         if strategy_name == "direct":

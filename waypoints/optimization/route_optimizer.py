@@ -12,7 +12,7 @@ from enum import Enum
 
 from ..core.waypoint_manager import BattleWaypoint, WaypointType, WaypointPriority
 from ..pathfinding.astar import AStarFinder
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class OptimizationStrategy(Enum):

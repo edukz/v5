@@ -15,15 +15,15 @@
   "min_movement_distance": 1,
   "pointer_chains": {
     "x": {
-      "base_offset": 17459164,
+      "base_offset": 18460316,
       "offsets": []
     },
     "y": {
-      "base_offset": 17459168,
+      "base_offset": 18460320,
       "offsets": []
     },
     "z": {
-      "base_offset": 17459172,
+      "base_offset": 18460324,
       "offsets": []
     }
   },

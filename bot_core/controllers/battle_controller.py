@@ -18,7 +18,7 @@ import json
 import os
 import logging
 from typing import Dict, Any, Optional, List
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors
 
 # Importar componentes de batalha

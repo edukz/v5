@@ -8,12 +8,17 @@ import os
 # Adicionar diretório principal ao PYTHONPATH
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
+from utils.unified_logging import get_module_logger
+
 # Constantes - using minimal required permissions
 PROCESS_VM_READ = 0x0010  # Required for ReadProcessMemory
 PROCESS_QUERY_INFORMATION = 0x0400  # Required for process information
 REQUIRED_PROCESS_ACCESS = PROCESS_VM_READ | PROCESS_QUERY_INFORMATION
 CONFIG_FILE = "config/config.json"
 GAME_PROCESS = "PokeAlliance_dx.exe"
+
+# Configurar logger
+logger = get_module_logger(__name__)
 
 def extract_address(addr_str):
     """
@@ -86,19 +91,19 @@ def update_poketibia_config():
     
     if not handle:
         error_code = ctypes.get_last_error()
-        print(f"ERRO: Não foi possível abrir o processo (Erro {error_code})")
+        logger.error(f"Não foi possível abrir o processo (Erro {error_code})")
         return False
     
-    print("Processo aberto com sucesso!")
+    logger.info("Processo aberto com sucesso!")
     
     # Carregar config atual
     try:
         with open(CONFIG_FILE, 'r') as f:
             config = json.load(f)
-            print(f"Arquivo de configuração carregado: {CONFIG_FILE}")
+            logger.info(f"Arquivo de configuração carregado: {CONFIG_FILE}")
     except Exception as e:
-        print(f"AVISO: Erro ao carregar {CONFIG_FILE}: {e}")
-        print("Será criado um novo arquivo de configuração.")
+        logger.warning(f"Erro ao carregar {CONFIG_FILE}: {e}")
+        logger.info("Será criado um novo arquivo de configuração.")
         config = {"module_name": GAME_PROCESS}
     
     # Mostrar coordenadas atuais se existirem

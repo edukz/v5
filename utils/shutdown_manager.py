@@ -8,7 +8,7 @@ import signal
 import atexit
 import os
 from typing import List, Set, Callable
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class ShutdownManager:

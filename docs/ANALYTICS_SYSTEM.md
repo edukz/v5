@@ -30,11 +30,11 @@ O Sistema de Analytics coleta e analisa métricas de uso do bot de forma não-in
 
 ## Dashboard de Analytics
 
-### Acessar o Dashboard
-1. No menu principal, selecione `5. Analytics Dashboard 📊`
-2. O dashboard mostra um resumo visual das métricas principais
+### Acessar as Estatísticas
+1. No menu principal, selecione `5. Analytics & Estatísticas 📊`
+2. O sistema mostra um resumo visual das métricas principais
 
-### Seções do Dashboard
+### Seções do Sistema
 
 #### 📈 Métricas Globais
 - Estatísticas gerais do sistema

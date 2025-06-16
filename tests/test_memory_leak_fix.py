@@ -8,7 +8,7 @@ import threading
 from unittest.mock import patch
 import sys
 import os
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 # Adicionar diretório raiz ao path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from memory.memory_manager import MemoryManager
 from config.config_utils import get_config
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 # Tipos de ação
 ACTION_MOVE = "move"

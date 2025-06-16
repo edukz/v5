@@ -9,7 +9,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 
 from ..core.interfaces import ITimingOptimizer, LagContext, TimingMeasurement
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 @dataclass

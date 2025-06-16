@@ -10,7 +10,7 @@ import time
 import threading
 from typing import Optional, Callable
 import logging
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors, log_operation
 from utils.security_validator import validate_key_input, ValidationResult
 from .ocr_reader import OCRReader

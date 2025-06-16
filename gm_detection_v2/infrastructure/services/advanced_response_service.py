@@ -22,8 +22,8 @@ from pathlib import Path
 
 from gm_detection_v2.core.entities.detection_result import DetectionResult
 from gm_detection_v2.core.interfaces.services import IResponseService
-from utils.logging_factory import get_module_logger
-from utils.ui_logger import info, warning, error, success
+from utils.unified_logging import get_module_logger
+from utils.unified_logging import get_ui_logger
 
 
 class AdvancedResponseService(IResponseService):

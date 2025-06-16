@@ -17,7 +17,7 @@ try:
 except ImportError:
     ADVANCED_RESPONSE_AVAILABLE = False
     AdvancedResponseService = None
-from utils.ui_logger import info, success, error, warning, header, separator, menu_title
+from utils.unified_logging import get_ui_logger
 from utils.safe_input import SafeInput
 
 def safe_input(prompt: str) -> str:
@@ -549,7 +549,7 @@ class GMResponseMenu(BaseMenu):
     def _pause(self):
         """Pausa para input do usuário."""
         try:
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
         except (KeyboardInterrupt, EOFError):
             pass
 

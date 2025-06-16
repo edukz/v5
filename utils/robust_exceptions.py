@@ -14,7 +14,7 @@ import atexit
 from typing import Any, Callable, Dict, List, Optional, Type, Union
 from contextlib import contextmanager
 from dataclasses import dataclass
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 @dataclass

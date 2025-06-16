@@ -9,13 +9,7 @@ import time
 from typing import Optional
 from bot_core.menu.base_menu import BaseMenu
 from bot_core.controllers.heal_controller import HealController
-from utils.display_utils import Colors, clear_screen, print_separator
-from utils.safe_input import safe_input
-import logging
-from utils.logging_utils import setup_logger
-from utils.ui_logger import error, header, info, separator, success
-
-logger = setup_logger(__name__)
+from utils.display_utils import Colors
 
 class HealMenu(BaseMenu):
     def __init__(self, heal_controller: Optional[HealController] = None):
@@ -47,104 +41,105 @@ class HealMenu(BaseMenu):
         """Sai do menu."""
         return False
     
+    def _format_heal_state(self, status: dict) -> str:
+        """Formata o estado do heal para exibição."""
+        if status.get('is_running'):
+            if status.get('is_healing'):
+                return f"{Colors.RED}🔄 CURANDO{Colors.RESET}"
+            else:
+                return f"{Colors.GREEN}👀 MONITORANDO{Colors.RESET}"
+        else:
+            return f"{Colors.YELLOW}⏹️ PARADO{Colors.RESET}"
+    
+    def _format_last_heal(self, last_heal_time: float) -> str:
+        """Formata o timestamp do último heal."""
+        if last_heal_time > 0:
+            return f"{Colors.BLUE}{time.strftime('%H:%M:%S', time.localtime(last_heal_time))}{Colors.RESET}"
+        else:
+            return f"{Colors.GRAY}Nunca{Colors.RESET}"
+    
     def display_header(self):
         """Exibe cabeçalho personalizado com status do heal."""
-        clear_screen()
-        info(f"\n{Colors.CYAN}{'=' * 60}{Colors.RESET}")
-        info(f"{Colors.BOLD}             🏥 SISTEMA DE HEAL{Colors.RESET}")
-        info(f"{Colors.CYAN}{'=' * 60}{Colors.RESET}")
-        
-        # Exibir status do heal
+        super().display_header()
         self.display_heal_status()
     
     def display_heal_status(self):
         """Exibe status atual do heal."""
+        if not self.check_controller_available(self.heal_controller, "Heal Controller"):
+            return
+            
         try:
             status = self.heal_controller.get_heal_status()
             
-            info(f"\n{Colors.CYAN}📊 Status do Sistema:{Colors.RESET}")
+            # Formatar dados para exibição
+            display_data = {
+                "Estado": self._format_heal_state(status),
+                "Região HP": "✅ Configurada" if status.get('region_configured') else "❌ Não configurada",
+                "Threshold": f"{status.get('heal_threshold', 0.3) * 100:.1f}%",
+                "Último heal": self._format_last_heal(status.get('last_heal_time', 0))
+            }
             
-            # Status principal
-            if status.get('is_running'):
-                if status.get('is_healing'):
-                    status_text = f"{Colors.RED}🔄 CURANDO{Colors.RESET}"
-                else:
-                    status_text = f"{Colors.GREEN}👀 MONITORANDO{Colors.RESET}"
-            else:
-                status_text = f"{Colors.YELLOW}⏹️ PARADO{Colors.RESET}"
-            
-            info(f"   Estado: {status_text}")
-            
-            # Região configurada
-            region_status = "✅ Configurada" if status.get('region_configured') else "❌ Não configurada"
-            region_color = Colors.GREEN if status.get('region_configured') else Colors.RED
-            info(f"   Região HP: {region_color}{region_status}{Colors.RESET}")
-            
-            # Threshold
-            threshold = status.get('heal_threshold', 0.3) * 100
-            info(f"   Threshold: {Colors.CYAN}{threshold:.1f}%{Colors.RESET}")
-            
-            # Último heal
-            last_heal = status.get('last_heal_time', 0)
-            if last_heal > 0:
-                last_heal_str = time.strftime("%H:%M:%S", time.localtime(last_heal))
-                info(f"   Último heal: {Colors.BLUE}{last_heal_str}{Colors.RESET}")
-            else:
-                info(f"   Último heal: {Colors.GRAY}Nunca{Colors.RESET}")
+            self.display_status_section("📊 Status do Sistema", display_data)
             
         except Exception as e:
-            info(f"{Colors.RED}Erro ao obter status: {e}{Colors.RESET}")
+            self.handle_controller_error("Heal Controller", e, "obter status")
     
     def configure_region(self):
         """Configura região do HP."""
-        info(f"\n{Colors.CYAN}⚙️ Configurando Região HP...{Colors.RESET}")
-        info("Uma janela será aberta para seleção da região.")
-        info("Siga as instruções na janela para selecionar onde está o HP.")
+        self.display_info("⚙️ Configurando Região HP...")
+        self.display_info("Uma janela será aberta para seleção da região.")
+        self.display_info("Siga as instruções na janela para selecionar onde está o HP.")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         
         try:
             success = self.heal_controller.configure_heal_region()
             if success:
-                info(f"{Colors.GREEN}✅ Região configurada com sucesso!{Colors.RESET}")
+                self.display_success("Região configurada com sucesso!")
+                self.logger.info("Região de HP configurada com sucesso")
             else:
-                info(f"{Colors.RED}❌ Erro ao configurar região.{Colors.RESET}")
+                self.display_error("Erro ao configurar região.")
+                self.logger.error("Erro ao configurar região de HP")
         except Exception as e:
-            info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
+            self.handle_controller_error("Heal Controller", e, "configurar região")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def start_monitoring(self):
         """Inicia monitoramento de HP."""
-        info(f"\n{Colors.CYAN}🔄 Iniciando Monitoramento...{Colors.RESET}")
+        self.display_info("🔄 Iniciando Monitoramento...")
         
         try:
             success = self.heal_controller.start_heal_monitoring()
             if success:
-                info(f"{Colors.GREEN}✅ Monitoramento iniciado!{Colors.RESET}")
-                info(f"{Colors.BLUE}ℹ️ O sistema irá monitorar o HP automaticamente.{Colors.RESET}")
+                self.display_success("Monitoramento iniciado!")
+                self.display_info("O sistema irá monitorar o HP automaticamente.")
+                self.logger.info("Monitoramento de HP iniciado")
             else:
-                info(f"{Colors.RED}❌ Erro ao iniciar monitoramento.{Colors.RESET}")
-                info(f"{Colors.YELLOW}⚠️ Certifique-se de que a região HP está configurada.{Colors.RESET}")
+                self.display_error("Erro ao iniciar monitoramento.")
+                self.display_warning("Certifique-se de que a região HP está configurada.")
+                self.logger.error("Erro ao iniciar monitoramento de HP")
         except Exception as e:
-            info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
+            self.handle_controller_error("Heal Controller", e, "iniciar monitoramento")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def stop_monitoring(self):
         """Para monitoramento de HP."""
-        info(f"\n{Colors.CYAN}⏹️ Parando Monitoramento...{Colors.RESET}")
+        self.display_info("⏹️ Parando Monitoramento...")
         
         try:
             success = self.heal_controller.stop_heal_monitoring()
             if success:
-                info(f"{Colors.GREEN}✅ Monitoramento parado!{Colors.RESET}")
+                self.display_success("Monitoramento parado!")
+                self.logger.info("Monitoramento de HP parado")
             else:
-                info(f"{Colors.RED}❌ Erro ao parar monitoramento.{Colors.RESET}")
+                self.display_error("Erro ao parar monitoramento.")
+                self.logger.error("Erro ao parar monitoramento de HP")
         except Exception as e:
-            info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
+            self.handle_controller_error("Heal Controller", e, "parar monitoramento")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def force_heal(self):
         """Força execução de heal."""
@@ -154,20 +149,23 @@ class HealMenu(BaseMenu):
         confirm = safe_input("Confirma? (s/N): ").strip().lower()
         if confirm != 's':
             info("Operação cancelada.")
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
             return
         
         try:
             success = self.heal_controller.force_heal()
             if success:
-                info(f"{Colors.GREEN}✅ Heal forçado!{Colors.RESET}")
+                success(f"{Colors.GREEN}✅ Heal forçado!{Colors.RESET}")
                 info(f"{Colors.BLUE}ℹ️ Verifique os logs para acompanhar o progresso.{Colors.RESET}")
+                self.logger.info("Heal forçado executado")
             else:
-                info(f"{Colors.RED}❌ Erro ao forçar heal.{Colors.RESET}")
+                error(f"{Colors.RED}❌ Erro ao forçar heal.{Colors.RESET}")
+                self.logger.error("Erro ao forçar heal")
         except Exception as e:
-            info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
+            error(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
+            self.logger.error(f"Erro ao forçar heal: {e}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def show_detailed_status(self):
         """Mostra status detalhado do sistema."""
@@ -268,7 +266,7 @@ class HealMenu(BaseMenu):
         except ValueError:
             info(f"{Colors.RED}❌ Valor inválido.{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def configure_interval(self):
         """Configura intervalo de verificação."""
@@ -289,14 +287,14 @@ class HealMenu(BaseMenu):
         except ValueError:
             info(f"{Colors.RED}❌ Valor inválido.{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def test_system(self):
         """Abre sistema de teste."""
         info(f"\n{Colors.CYAN}🧪 Abrindo Sistema de Teste...{Colors.RESET}")
         info("Uma janela será aberta com o testador completo do sistema.")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         
         try:
             success = self.heal_controller.test_heal_system()
@@ -308,7 +306,7 @@ class HealMenu(BaseMenu):
         except Exception as e:
             info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def check_current_hp(self):
         """Verifica HP atual via OCR."""
@@ -340,7 +338,7 @@ class HealMenu(BaseMenu):
         except Exception as e:
             info(f"{Colors.RED}❌ Erro: {e}{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def setup_tesseract(self):
         """Executa configuração do Tesseract."""
@@ -353,7 +351,7 @@ class HealMenu(BaseMenu):
         confirm = safe_input("\nDeseja continuar? (s/N): ").strip().lower()
         if confirm != 's':
             info("Operação cancelada.")
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
             return
         
         try:
@@ -380,7 +378,7 @@ class HealMenu(BaseMenu):
             info("2. Instale no caminho padrão: C:\\Program Files\\Tesseract-OCR\\")
             info("3. Execute: python heal/tesseract_setup.py --quick")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def quick_test(self):
         """Executa teste rápido do sistema."""
@@ -408,7 +406,7 @@ class HealMenu(BaseMenu):
             info(f"\n{Colors.CYAN}💡 Teste Manual:{Colors.RESET}")
             info("Verifique configuração do Tesseract")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _run_quick_test(self):
         """Executa teste rápido do sistema de heal."""
@@ -540,7 +538,7 @@ class HealMenu(BaseMenu):
         
         if not new_key:
             info("Operação cancelada.")
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
             return
         
         try:
@@ -562,7 +560,7 @@ class HealMenu(BaseMenu):
                 info(f"{Colors.YELLOW}⚠️ Tecla '{new_key}' já está em uso por outra função.{Colors.RESET}")
                 confirm = safe_input("Deseja continuar mesmo assim? (s/N): ").strip().lower()
                 if confirm != 's':
-                    input("\nPressione Enter para continuar...")
+                    self.pause_for_user()
                     return
             
             # Atualizar configuração
@@ -577,7 +575,7 @@ class HealMenu(BaseMenu):
         except Exception as e:
             info(f"{Colors.RED}❌ Erro ao salvar configuração: {e}{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_hotkeys(self):
         """Mostra a sequência de hotkeys configuradas."""
@@ -608,7 +606,7 @@ class HealMenu(BaseMenu):
         except Exception as e:
             info(f"{Colors.RED}❌ Erro ao carregar configurações: {e}{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _restore_default_hotkeys(self):
         """Restaura hotkeys padrão."""
@@ -622,7 +620,7 @@ class HealMenu(BaseMenu):
         confirm = safe_input("\nConfirma restauração? (s/N): ").strip().lower()
         if confirm != 's':
             info("Operação cancelada.")
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
             return
         
         try:
@@ -648,4 +646,4 @@ class HealMenu(BaseMenu):
         except Exception as e:
             info(f"{Colors.RED}❌ Erro ao restaurar configurações: {e}{Colors.RESET}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()

@@ -8,7 +8,8 @@ import asyncio
 import json
 
 from bot_core.menu.base_menu import BaseMenu
-from utils.ui_logger import error, header, info, success, ui_error, ui_info, ui_success, ui_warning, warning
+from utils.unified_logging import get_ui_logger, get_logger
+from utils.ui_logger import info, error, warning, success, separator
 # Importação segura para safe_input
 try:
     from utils.safe_input import SafeInput
@@ -32,6 +33,7 @@ class GMDetectionMenu(BaseMenu):
     def __init__(self):
         self.detection_engine = None
         super().__init__("Sistema de Detecção de GM v2")
+        self.logger = get_logger(__name__)
     
     def _setup_options(self):
         """Configura as opções do menu de detecção de GM"""
@@ -53,7 +55,8 @@ class GMDetectionMenu(BaseMenu):
                 from gm_detection_v2.infrastructure.factory import create_minimal_detection_engine
                 from gm_detection_v2.integration.bot_integration import create_gm_detection_adapter
                 
-                ui_info("Inicializando GM Detection v2...")
+                info("Inicializando GM Detection v2...")
+                self.logger.info("Inicializando GM Detection v2")
                 
                 # Criar engine mínimo
                 engine = create_minimal_detection_engine()
@@ -61,14 +64,17 @@ class GMDetectionMenu(BaseMenu):
                 # Criar adaptador
                 self.detection_engine = create_gm_detection_adapter(engine)
                 
-                ui_success("Sistema v2 carregado com sucesso!")
+                success("Sistema v2 carregado com sucesso!")
+                self.logger.info("Sistema GM Detection v2 carregado com sucesso")
                 return self.detection_engine
                 
             except ImportError as e:
-                ui_error(f"Erro ao carregar sistema v2: {e}")
+                error(f"Erro ao carregar sistema v2: {e}")
+                self.logger.error(f"Erro ao carregar sistema v2: {e}")
                 return None
             except Exception as e:
-                ui_error(f"Erro ao inicializar sistema v2: {e}")
+                error(f"Erro ao inicializar sistema v2: {e}")
+                self.logger.error(f"Erro ao inicializar sistema v2: {e}")
                 return None
         return self.detection_engine
     
@@ -84,10 +90,10 @@ class GMDetectionMenu(BaseMenu):
         # Status do sistema
         detector = self._get_detector()
         if detector:
-            ui_info("🟢 Sistema v2 carregado")
+            info("🟢 Sistema v2 carregado")
             # TODO: Mostrar status real quando implementado
         else:
-            info("\n⚠️ Sistema de Detecção GM v2 em desenvolvimento")
+            warning("\n⚠️ Sistema de Detecção GM v2 em desenvolvimento")
             info("   Implementação em progresso...")
         
         info("\n🛡️ Opções:")
@@ -102,19 +108,23 @@ class GMDetectionMenu(BaseMenu):
             # Verificar status atual
             status = detector.get_status()
             is_running = status.get("is_running", False)
+            self.logger.debug(f"Status atual do sistema: running={is_running}")
             
             if is_running:
-                ui_info("Parando sistema de detecção...")
+                info("Parando sistema de detecção...")
                 # Executar stop assíncrono
                 asyncio.run(detector.stop())
-                ui_success("Sistema de detecção parado!")
+                success("Sistema de detecção parado!")
+                self.logger.info("Sistema de detecção parado")
             else:
-                ui_info("Iniciando sistema de detecção...")
+                info("Iniciando sistema de detecção...")
                 # Executar start assíncrono
                 asyncio.run(detector.start())
-                ui_success("Sistema de detecção iniciado!")
+                success("Sistema de detecção iniciado!")
+                self.logger.info("Sistema de detecção iniciado")
         except Exception as e:
-            ui_error(f"Erro ao alternar sistema: {e}")
+            error(f"Erro ao alternar sistema: {e}")
+            self.logger.error(f"Erro ao alternar sistema: {e}")
         
         time.sleep(2)
     
@@ -130,7 +140,7 @@ class GMDetectionMenu(BaseMenu):
                 show_header("Configuração de Detectores v2")
                 
                 # Verificar status dos detectores
-                ui_info("🔍 Status dos Detectores:")
+                info("🔍 Status dos Detectores:")
                 
                 # Testar criação de cada detector
                 detectors_status = self._check_detectors_status(factory)
@@ -165,11 +175,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '6':
                     self._show_dependencies()
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro no sistema de detectores: {e}")
+            error(f"Erro no sistema de detectores: {e}")
+            self.logger.error(f"Erro no sistema de detectores: {e}")
             time.sleep(2)
     
     def _check_detectors_status(self, factory):
@@ -217,7 +228,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("Configurar Detector Visual")
             
-            ui_info("🎨 Detector Visual - Identifica GMs por:")
+            info("🎨 Detector Visual - Identifica GMs por:")
             info("   • Cores específicas de outfits")
             info("   • Efeitos visuais únicos")
             info("   • Padrões de aparência")
@@ -239,7 +250,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '3':
                 self._test_visual_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _configure_chat_detector(self, factory):
@@ -247,7 +258,7 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("Configurar Detector de Chat")
         
-        ui_info("💬 Detector de Chat - Monitora:")
+        info("💬 Detector de Chat - Monitora:")
         info("   • Comandos de GM")
         info("   • Palavras-chave específicas")
         info("   • Padrões de mensagem")
@@ -282,7 +293,7 @@ class GMDetectionMenu(BaseMenu):
                 
                 # Mostrar estatísticas
                 stats = keyword_manager.get_statistics()
-                ui_info(f"📊 Total: {stats['total_keywords']} palavras ({stats['enabled_keywords']} ativas)")
+                info(f"📊 Total: {stats['total_keywords']} palavras ({stats['enabled_keywords']} ativas)")
                 
                 info("\n🛠️ Opções:")
                 info("1. Ver todas as palavras-chave")
@@ -325,11 +336,11 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '11':
                     self._reset_keywords(keyword_manager)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro no sistema de palavras-chave: {e}")
+            error(f"Erro no sistema de palavras-chave: {e}")
             time.sleep(2)
     
     def _configure_behavior_detector(self, factory):
@@ -338,7 +349,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("Configurar Detector Comportamental")
             
-            ui_info("🏃 Detector Comportamental - Analisa:")
+            info("🏃 Detector Comportamental - Analisa:")
             info("   • Padrões de movimento")
             info("   • Velocidade de teleporte")
             info("   • Comportamentos suspeitos")
@@ -360,7 +371,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '3':
                 self._test_behavior_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _configure_item_detector(self, factory):
@@ -369,7 +380,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("Configurar Detector de Itens")
             
-            ui_info("🎯 Detector de Itens - Procura:")
+            info("🎯 Detector de Itens - Procura:")
             info("   • Círculos vermelhos de GM")
             info("   • Avisos especiais")
             info("   • Indicadores visuais")
@@ -391,7 +402,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '3':
                 self._test_item_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _test_visual_detector(self, factory):
@@ -400,7 +411,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🧪 Teste do Detector Visual")
             
-            ui_info("🎨 Opções de teste:")
+            info("🎨 Opções de teste:")
             info("1. Teste básico de criação")
             info("2. Teste de detecção de cores GM na tela")
             info("3. Teste de análise de cores dominantes")
@@ -423,7 +434,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '5':
                 self._test_complete_visual_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _test_basic_visual_detector(self, factory):
@@ -431,35 +442,35 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🔧 Teste Básico do Detector Visual")
         
-        ui_info("🧪 Testando criação do detector visual...")
+        info("🧪 Testando criação do detector visual...")
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test", name="Test", description="Teste")
             detector = factory.create_visual_detector({}, test_profile)
             if detector:
-                ui_success("✅ Detector visual criado com sucesso!")
-                ui_info("📋 Funcionalidades disponíveis:")
+                success("✅ Detector visual criado com sucesso!")
+                info("📋 Funcionalidades disponíveis:")
                 info("   • Detecção de cores GM")
                 info("   • Análise de nomes coloridos")
                 info("   • Análise de outfits")
                 info("   • Detecção de efeitos visuais")
             else:
-                ui_error("❌ Falha ao criar detector visual")
+                error("❌ Falha ao criar detector visual")
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_screen_color_detection(self):
         """Testa detecção de cores GM na tela atual."""
         clear_screen()
         show_header("📸 Teste de Detecção de Cores na Tela")
         
-        ui_info("🎮 Posicione a janela do jogo e prepare-se para captura")
-        ui_info("📸 Captura será feita em 5 segundos...")
+        info("🎮 Posicione a janela do jogo e prepare-se para captura")
+        info("📸 Captura será feita em 5 segundos...")
         
         for i in range(5, 0, -1):
-            ui_info(f"   {i}...")
+            info(f"   {i}...")
             time.sleep(1)
         
         try:
@@ -478,17 +489,17 @@ class GMDetectionMenu(BaseMenu):
             screen_service = BasicScreenCaptureService()
             color_service = BasicColorAnalysisService()
             
-            ui_info("\n📷 Capturando tela...")
+            info("\n📷 Capturando tela...")
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is None:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 return
             
-            ui_success("✅ Tela capturada com sucesso!")
+            success("✅ Tela capturada com sucesso!")
             
             # Analisar cores GM
-            ui_info(f"\n🔍 Analisando {len(gm_colors)} cores GM (tolerância: {tolerance})...")
+            info(f"\n🔍 Analisando {len(gm_colors)} cores GM (tolerância: {tolerance})...")
             
             total_detections = 0
             for i, hex_color in enumerate(gm_colors, 1):
@@ -500,35 +511,35 @@ class GMDetectionMenu(BaseMenu):
                     
                     if regions:
                         total_detections += len(regions)
-                        ui_success(f"   {i}. {hex_color}: {len(regions)} regiões detectadas")
+                        success(f"   {i}. {hex_color}: {len(regions)} regiões detectadas")
                         # Mostrar primeiras 3 posições
                         for j, region in enumerate(regions[:3], 1):
                             info(f"      → {j}. Posição: ({region.x}, {region.y}) - {region.width}x{region.height}")
                     else:
-                        ui_info(f"   {i}. {hex_color}: Nenhuma região detectada")
+                        info(f"   {i}. {hex_color}: Nenhuma região detectada")
             
             # Resumo
             if total_detections > 0:
-                ui_success(f"\n🎯 Total: {total_detections} regiões com cores GM detectadas!")
+                success(f"\n🎯 Total: {total_detections} regiões com cores GM detectadas!")
             else:
-                ui_warning("\n⚠️ Nenhuma cor GM detectada na tela atual")
-                ui_info("💡 Dicas:")
+                warning("\n⚠️ Nenhuma cor GM detectada na tela atual")
+                info("💡 Dicas:")
                 info("   • Verifique se há GMs na tela")
                 info("   • Ajuste a tolerância de cor")
                 info("   • Adicione mais cores de detecção")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_dominant_colors(self):
         """Testa análise de cores dominantes na tela."""
         clear_screen()
         show_header("🎨 Teste de Análise de Cores Dominantes")
         
-        ui_info("📊 Este teste analisa as cores mais comuns na tela")
-        ui_info("📸 Captura será feita em 3 segundos...")
+        info("📊 Este teste analisa as cores mais comuns na tela")
+        info("📸 Captura será feita em 3 segundos...")
         
         time.sleep(3)
         
@@ -542,16 +553,16 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is None:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 return
             
-            ui_info("\n🔍 Analisando cores dominantes...")
+            info("\n🔍 Analisando cores dominantes...")
             
             # Analisar cores dominantes
             dominant_colors = asyncio.run(color_service.analyze_dominant_colors(screen_image, k=8))
             
             if dominant_colors:
-                ui_success(f"✅ {len(dominant_colors)} cores dominantes encontradas:")
+                success(f"✅ {len(dominant_colors)} cores dominantes encontradas:")
                 
                 for i, (color, percentage) in enumerate(dominant_colors, 1):
                     r, g, b = color
@@ -563,22 +574,22 @@ class GMDetectionMenu(BaseMenu):
                     # Verificar se é cor típica de GM
                     is_gm = asyncio.run(color_service.is_gm_name_color(color))
                     if is_gm:
-                        ui_warning(f"      ⚠️ Possível cor de GM detectada!")
+                        warning(f"      ⚠️ Possível cor de GM detectada!")
             else:
-                ui_warning("⚠️ Não foi possível analisar cores dominantes")
+                warning("⚠️ Não foi possível analisar cores dominantes")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_colored_names_detection(self):
         """Testa detecção de nomes coloridos (potenciais GMs)."""
         clear_screen()
         show_header("👤 Teste de Detecção de Nomes Coloridos")
         
-        ui_info("🔍 Este teste procura por texto colorido que pode indicar GMs")
-        ui_info("📸 Captura será feita em 3 segundos...")
+        info("🔍 Este teste procura por texto colorido que pode indicar GMs")
+        info("📸 Captura será feita em 3 segundos...")
         
         time.sleep(3)
         
@@ -592,16 +603,16 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is None:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 return
             
-            ui_info("\n🔍 Procurando por regiões de texto colorido...")
+            info("\n🔍 Procurando por regiões de texto colorido...")
             
             # Detectar regiões coloridas
             colored_regions = asyncio.run(color_service.find_colored_text_regions(screen_image))
             
             if colored_regions:
-                ui_success(f"✅ {len(colored_regions)} regiões coloridas encontradas:")
+                success(f"✅ {len(colored_regions)} regiões coloridas encontradas:")
                 
                 for i, region in enumerate(colored_regions[:10], 1):  # Mostrar apenas as primeiras 10
                     color = region["color"]
@@ -615,80 +626,80 @@ class GMDetectionMenu(BaseMenu):
                     
                     # Cores mais suspeitas de GM
                     if color in ["gold", "red", "purple"]:
-                        ui_warning(f"      ⚠️ Cor suspeita de GM!")
+                        warning(f"      ⚠️ Cor suspeita de GM!")
                     print()  # UI spacing - manter
                     
                 if len(colored_regions) > 10:
-                    ui_info(f"... e mais {len(colored_regions) - 10} regiões")
+                    info(f"... e mais {len(colored_regions) - 10} regiões")
                     
             else:
-                ui_warning("⚠️ Nenhuma região de texto colorido detectada")
-                ui_info("💡 Isso pode significar:")
+                warning("⚠️ Nenhuma região de texto colorido detectada")
+                info("💡 Isso pode significar:")
                 info("   • Não há GMs na tela atual")
                 info("   • Os GMs estão usando cores não detectadas")
                 info("   • A sensibilidade precisa ser ajustada")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_complete_visual_detector(self, factory):
         """Executa teste completo do detector visual."""
         clear_screen()
         show_header("🧪 Teste Completo do Detector Visual")
         
-        ui_info("🔄 Executando todos os testes do detector visual...")
+        info("🔄 Executando todos os testes do detector visual...")
         
         # Teste 1: Criação básica
-        ui_info("\n1️⃣ Testando criação do detector...")
+        info("\n1️⃣ Testando criação do detector...")
         self._test_basic_visual_detector(factory)
         
         # Teste 2: Detecção de cores
-        ui_info("\n2️⃣ Testando detecção de cores GM...")
+        info("\n2️⃣ Testando detecção de cores GM...")
         self._test_screen_color_detection()
         
         # Teste 3: Cores dominantes  
-        ui_info("\n3️⃣ Testando análise de cores dominantes...")
+        info("\n3️⃣ Testando análise de cores dominantes...")
         self._test_dominant_colors()
         
         # Teste 4: Nomes coloridos
-        ui_info("\n4️⃣ Testando detecção de nomes coloridos...")
+        info("\n4️⃣ Testando detecção de nomes coloridos...")
         self._test_colored_names_detection()
         
         # Resumo final
         clear_screen()
         show_header("📊 Resumo do Teste Completo")
         
-        ui_success("✅ Teste completo do detector visual finalizado!")
+        success("✅ Teste completo do detector visual finalizado!")
         
-        ui_info("\n📋 Testes realizados:")
+        info("\n📋 Testes realizados:")
         info("   ✅ Criação do detector visual")
         info("   ✅ Detecção de cores GM na tela")
         info("   ✅ Análise de cores dominantes")
         info("   ✅ Detecção de texto colorido")
         
-        ui_info("\n💡 Próximos passos:")
+        info("\n💡 Próximos passos:")
         info("   • Configure cores específicas do seu servidor")
         info("   • Ajuste a tolerância de cor conforme necessário")
         info("   • Teste em situações reais de jogo")
         info("   • Integre com sistema de resposta automática")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_chat_detector(self, factory):
         """Testa detector de chat."""
-        ui_info("🧪 Testando detector de chat...")
+        info("🧪 Testando detector de chat...")
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test", name="Test", description="Teste")
             detector = factory.create_chat_detector({}, test_profile)
             if detector:
-                ui_success("✅ Detector de chat criado com sucesso!")
+                success("✅ Detector de chat criado com sucesso!")
             else:
-                ui_error("❌ Falha ao criar detector de chat")
+                error("❌ Falha ao criar detector de chat")
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         time.sleep(2)
     
     def _test_behavior_detector(self, factory):
@@ -697,7 +708,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🧪 Teste do Detector Comportamental")
             
-            ui_info("🏃 Opções de teste:")
+            info("🏃 Opções de teste:")
             info("1. Teste básico de criação")
             info("2. Teste de detecção de teleporte")
             info("3. Teste de padrões de movimento")
@@ -723,7 +734,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '6':
                 self._test_complete_behavior_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _test_basic_behavior_detector(self, factory):
@@ -731,24 +742,24 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🔧 Teste Básico do Detector Comportamental")
         
-        ui_info("🧪 Testando criação do detector comportamental...")
+        info("🧪 Testando criação do detector comportamental...")
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test", name="Test", description="Teste")
             detector = factory.create_behavior_detector({}, test_profile)
             if detector:
-                ui_success("✅ Detector comportamental criado com sucesso!")
-                ui_info("📋 Funcionalidades disponíveis:")
+                success("✅ Detector comportamental criado com sucesso!")
+                info("📋 Funcionalidades disponíveis:")
                 info("   • Detecção de teleporte")
                 info("   • Análise de padrões de movimento")
                 info("   • Detecção de seguimento")
                 info("   • Monitoramento de comportamento suspeito")
             else:
-                ui_error("❌ Falha ao criar detector comportamental")
+                error("❌ Falha ao criar detector comportamental")
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_teleport_detection(self):
         """Testa detecção de teleporte baseada nos thresholds configurados."""
@@ -767,8 +778,8 @@ class GMDetectionMenu(BaseMenu):
             behavior_config = config.get('behavior', {})
             speed_threshold = behavior_config.get('speed_threshold', 10)
             
-            ui_info("🎮 Simulador de Detecção de Teleporte")
-            ui_info(f"📊 Threshold configurado: {speed_threshold} sqm/s")
+            info("🎮 Simulador de Detecção de Teleporte")
+            info(f"📊 Threshold configurado: {speed_threshold} sqm/s")
             
             # Simular diferentes cenários de movimento
             test_scenarios = [
@@ -804,7 +815,7 @@ class GMDetectionMenu(BaseMenu):
                 }
             ]
             
-            ui_info("\n🔍 Testando cenários de movimento:")
+            info("\n🔍 Testando cenários de movimento:")
             
             detections = 0
             for i, scenario in enumerate(test_scenarios, 1):
@@ -826,22 +837,22 @@ class GMDetectionMenu(BaseMenu):
                 info(f"      Descrição: {scenario['description']}")
             
             # Resumo
-            ui_info(f"\n📊 Resumo do teste:")
+            info(f"\n📊 Resumo do teste:")
             info(f"   • Total de cenários: {len(test_scenarios)}")
             info(f"   • Teleportes detectados: {detections}")
             info(f"   • Taxa de detecção: {(detections/len(test_scenarios)*100):.1f}%")
             
             if detections >= 3:
-                ui_success("\n✅ Sistema de detecção funcionando corretamente!")
+                success("\n✅ Sistema de detecção funcionando corretamente!")
             elif detections >= 2:
-                ui_warning("\n⚠️ Detecção parcial - considere ajustar threshold")
+                warning("\n⚠️ Detecção parcial - considere ajustar threshold")
             else:
-                ui_error("\n❌ Poucos teleportes detectados - threshold muito alto?")
+                error("\n❌ Poucos teleportes detectados - threshold muito alto?")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_movement_patterns(self):
         """Testa padrões de movimento configurados."""
@@ -858,12 +869,12 @@ class GMDetectionMenu(BaseMenu):
             patterns = config.get('behavior_patterns', {}).get('movement_patterns', [])
             
             if not patterns:
-                ui_warning("⚠️ Nenhum padrão de movimento configurado!")
-                ui_info("💡 Configure padrões em 'Definir padrões' → 'Padrões de movimento'")
-                safe_input("\nPressione Enter para continuar...")
+                warning("⚠️ Nenhum padrão de movimento configurado!")
+                info("💡 Configure padrões em 'Definir padrões' → 'Padrões de movimento'")
+                self.pause_for_user()
                 return
             
-            ui_info(f"🔍 Testando {len(patterns)} padrões de movimento:")
+            info(f"🔍 Testando {len(patterns)} padrões de movimento:")
             
             # Simular detecções para cada padrão
             for i, pattern in enumerate(patterns, 1):
@@ -896,13 +907,13 @@ class GMDetectionMenu(BaseMenu):
                 else:
                     info("      Status: Desabilitado")
             
-            ui_success("\n✅ Todos os padrões de movimento testados!")
-            ui_info("💡 Em situação real, o sistema monitora movimento contínuo")
+            success("\n✅ Todos os padrões de movimento testados!")
+            info("💡 Em situação real, o sistema monitora movimento contínuo")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_player_following(self):
         """Testa detecção de seguimento de jogadores."""
@@ -920,8 +931,8 @@ class GMDetectionMenu(BaseMenu):
             following_threshold = behavior_config.get('following_threshold', 30)
             suspicious_distance = behavior_config.get('suspicious_distance', 100)
             
-            ui_info("🔍 Simulador de Detecção de Seguimento")
-            ui_info(f"📊 Configuração atual:")
+            info("🔍 Simulador de Detecção de Seguimento")
+            info(f"📊 Configuração atual:")
             info(f"   • Threshold de tempo: {following_threshold} segundos")
             info(f"   • Distância suspeita: {suspicious_distance} pixels")
             
@@ -959,7 +970,7 @@ class GMDetectionMenu(BaseMenu):
                 }
             ]
             
-            ui_info("\n🔍 Testando cenários de seguimento:")
+            info("\n🔍 Testando cenários de seguimento:")
             
             detections = 0
             for i, scenario in enumerate(test_scenarios, 1):
@@ -978,22 +989,22 @@ class GMDetectionMenu(BaseMenu):
                 info(f"      Descrição: {scenario['description']}")
             
             # Resumo
-            ui_info(f"\n📊 Resumo do teste:")
+            info(f"\n📊 Resumo do teste:")
             info(f"   • Total de cenários: {len(test_scenarios)}")
             info(f"   • Seguimentos detectados: {detections}")
             info(f"   • Taxa de detecção: {(detections/len(test_scenarios)*100):.1f}%")
             
             if detections >= 2:
-                ui_success("\n✅ Sistema de detecção de seguimento funcionando!")
+                success("\n✅ Sistema de detecção de seguimento funcionando!")
             elif detections >= 1:
-                ui_warning("\n⚠️ Detecção parcial - considere ajustar thresholds")
+                warning("\n⚠️ Detecção parcial - considere ajustar thresholds")
             else:
-                ui_error("\n❌ Nenhum seguimento detectado - thresholds muito restritivos?")
+                error("\n❌ Nenhum seguimento detectado - thresholds muito restritivos?")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_suspicious_behavior(self):
         """Testa detecção de comportamentos suspeitos variados."""
@@ -1011,8 +1022,8 @@ class GMDetectionMenu(BaseMenu):
             invisible_time = behavior_config.get('invisible_time_threshold', 5)
             rapid_changes = behavior_config.get('rapid_position_changes', 3)
             
-            ui_info("🔍 Simulador de Comportamento Suspeito")
-            ui_info(f"📊 Configuração atual:")
+            info("🔍 Simulador de Comportamento Suspeito")
+            info(f"📊 Configuração atual:")
             info(f"   • Tempo para invisibilidade: {invisible_time} segundos")
             info(f"   • Mudanças rápidas máx: {rapid_changes} por segundo")
             
@@ -1056,7 +1067,7 @@ class GMDetectionMenu(BaseMenu):
                 }
             ]
             
-            ui_info("\n🔍 Testando comportamentos:")
+            info("\n🔍 Testando comportamentos:")
             
             detections = 0
             for i, behavior in enumerate(test_behaviors, 1):
@@ -1084,70 +1095,70 @@ class GMDetectionMenu(BaseMenu):
                 info(f"      Descrição: {behavior['description']}")
             
             # Resumo
-            ui_info(f"\n📊 Resumo do teste:")
+            info(f"\n📊 Resumo do teste:")
             info(f"   • Total de comportamentos: {len(test_behaviors)}")
             info(f"   • Comportamentos suspeitos: {detections}")
             info(f"   • Taxa de detecção: {(detections/len(test_behaviors)*100):.1f}%")
             
             if detections >= 3:
-                ui_success("\n✅ Sistema de detecção de comportamento funcionando!")
+                success("\n✅ Sistema de detecção de comportamento funcionando!")
             elif detections >= 2:
-                ui_warning("\n⚠️ Detecção parcial - considere ajustar sensibilidade")
+                warning("\n⚠️ Detecção parcial - considere ajustar sensibilidade")
             else:
-                ui_error("\n❌ Poucos comportamentos suspeitos detectados")
+                error("\n❌ Poucos comportamentos suspeitos detectados")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_complete_behavior_detector(self, factory):
         """Executa teste completo do detector comportamental."""
         clear_screen()
         show_header("🧪 Teste Completo do Detector Comportamental")
         
-        ui_info("🔄 Executando todos os testes do detector comportamental...")
+        info("🔄 Executando todos os testes do detector comportamental...")
         
         # Teste 1: Criação básica
-        ui_info("\n1️⃣ Testando criação do detector...")
+        info("\n1️⃣ Testando criação do detector...")
         self._test_basic_behavior_detector(factory)
         
         # Teste 2: Detecção de teleporte
-        ui_info("\n2️⃣ Testando detecção de teleporte...")
+        info("\n2️⃣ Testando detecção de teleporte...")
         self._test_teleport_detection()
         
         # Teste 3: Padrões de movimento
-        ui_info("\n3️⃣ Testando padrões de movimento...")
+        info("\n3️⃣ Testando padrões de movimento...")
         self._test_movement_patterns()
         
         # Teste 4: Seguimento de jogadores
-        ui_info("\n4️⃣ Testando detecção de seguimento...")
+        info("\n4️⃣ Testando detecção de seguimento...")
         self._test_player_following()
         
         # Teste 5: Comportamento suspeito
-        ui_info("\n5️⃣ Testando comportamento suspeito...")
+        info("\n5️⃣ Testando comportamento suspeito...")
         self._test_suspicious_behavior()
         
         # Resumo final
         clear_screen()
         show_header("📊 Resumo do Teste Completo")
         
-        ui_success("✅ Teste completo do detector comportamental finalizado!")
+        success("✅ Teste completo do detector comportamental finalizado!")
         
-        ui_info("\n📋 Testes realizados:")
+        info("\n📋 Testes realizados:")
         info("   ✅ Criação do detector comportamental")
         info("   ✅ Detecção de teleporte")
         info("   ✅ Padrões de movimento")
         info("   ✅ Detecção de seguimento")
         info("   ✅ Comportamento suspeito")
         
-        ui_info("\n💡 Próximos passos:")
+        info("\n💡 Próximos passos:")
         info("   • Ajuste thresholds conforme necessário")
         info("   • Configure padrões específicos do seu servidor")
         info("   • Teste em situações reais de jogo")
         info("   • Integre com sistema de resposta automática")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_item_detector(self, factory):
         """Testa detector de itens com funcionalidades completas."""
@@ -1155,7 +1166,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🧪 Teste do Detector de Itens")
             
-            ui_info("🎯 Opções de teste:")
+            info("🎯 Opções de teste:")
             info("1. Teste básico de criação")
             info("2. Teste de detecção de templates")
             info("3. Teste de detecção de cores GM")
@@ -1181,7 +1192,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '6':
                 self._test_complete_item_detector(factory)
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _test_basic_item_detector(self, factory):
@@ -1189,24 +1200,24 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🔧 Teste Básico do Detector de Itens")
         
-        ui_info("🧪 Testando criação do detector de itens...")
+        info("🧪 Testando criação do detector de itens...")
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test", name="Test", description="Teste")
             detector = factory.create_item_detector({}, test_profile)
             if detector:
-                ui_success("✅ Detector de itens criado com sucesso!")
-                ui_info("📋 Funcionalidades disponíveis:")
+                success("✅ Detector de itens criado com sucesso!")
+                info("📋 Funcionalidades disponíveis:")
                 info("   • Detecção de setas vermelhas")
                 info("   • Detecção de círculos GM")
                 info("   • Template matching de itens")
                 info("   • Detecção de efeitos especiais")
             else:
-                ui_error("❌ Falha ao criar detector de itens")
+                error("❌ Falha ao criar detector de itens")
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_template_detection(self):
         """Testa detecção baseada em templates configurados."""
@@ -1225,12 +1236,12 @@ class GMDetectionMenu(BaseMenu):
             total_templates = sum(len(template_list) for template_list in templates.values())
             
             if total_templates == 0:
-                ui_warning("⚠️ Nenhum template configurado!")
-                ui_info("💡 Configure templates em 'Configurar templates'")
-                safe_input("\nPressione Enter para continuar...")
+                warning("⚠️ Nenhum template configurado!")
+                info("💡 Configure templates em 'Configurar templates'")
+                self.pause_for_user()
                 return
             
-            ui_info(f"🔍 Testando {total_templates} templates configurados:")
+            info(f"🔍 Testando {total_templates} templates configurados:")
             
             # Mostrar templates por categoria
             categories = {
@@ -1243,7 +1254,7 @@ class GMDetectionMenu(BaseMenu):
             for category, template_list in templates.items():
                 if category in categories and template_list:
                     category_name = categories[category]
-                    ui_info(f"\n{category_name}:")
+                    info(f"\n{category_name}:")
                     
                     for i, template in enumerate(template_list, 1):
                         enabled = template.get('enabled', True)
@@ -1264,20 +1275,20 @@ class GMDetectionMenu(BaseMenu):
                         else:
                             info("      Status: 🔴 Desabilitado")
             
-            ui_success("\n✅ Todos os templates testados!")
-            ui_info("💡 Em situação real, o sistema fará matching dos templates na tela")
+            success("\n✅ Todos os templates testados!")
+            info("💡 Em situação real, o sistema fará matching dos templates na tela")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_gm_color_detection(self):
         """Testa detecção de cores específicas de GM."""
         clear_screen()
         show_header("🎨 Teste de Detecção de Cores GM")
         
-        ui_info("📸 Capturando tela em 3 segundos...")
+        info("📸 Capturando tela em 3 segundos...")
         time.sleep(3)
         
         try:
@@ -1294,9 +1305,9 @@ class GMDetectionMenu(BaseMenu):
             color_sensitivity = item_config.get('color_sensitivity', 25)
             
             if not gm_colors:
-                ui_warning("⚠️ Nenhuma cor GM configurada!")
-                ui_info("💡 Configure cores em 'Configurar Detector Visual'")
-                safe_input("\nPressione Enter para continuar...")
+                warning("⚠️ Nenhuma cor GM configurada!")
+                info("💡 Configure cores em 'Configurar Detector Visual'")
+                self.pause_for_user()
                 return
             
             # Capturar tela
@@ -1306,7 +1317,7 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is not None:
-                ui_info(f"\n🔍 Procurando {len(gm_colors)} cores GM (sensibilidade: {color_sensitivity}):")
+                info(f"\n🔍 Procurando {len(gm_colors)} cores GM (sensibilidade: {color_sensitivity}):")
                 
                 total_detections = 0
                 for i, hex_color in enumerate(gm_colors, 1):
@@ -1318,38 +1329,38 @@ class GMDetectionMenu(BaseMenu):
                         
                         if regions:
                             total_detections += len(regions)
-                            ui_success(f"   {i}. {hex_color}: {len(regions)} regiões")
+                            success(f"   {i}. {hex_color}: {len(regions)} regiões")
                             # Mostrar primeiras 2 posições
                             for j, region in enumerate(regions[:2], 1):
                                 info(f"      → {j}. ({region.x}, {region.y}) - {region.width}x{region.height}px")
                         else:
-                            ui_info(f"   {i}. {hex_color}: Nenhuma região")
+                            info(f"   {i}. {hex_color}: Nenhuma região")
                 
                 # Resumo
                 if total_detections > 0:
-                    ui_success(f"\n🎯 Total: {total_detections} regiões com cores GM!")
+                    success(f"\n🎯 Total: {total_detections} regiões com cores GM!")
                 else:
-                    ui_warning("\n⚠️ Nenhuma cor GM detectada")
-                    ui_info("💡 Dicas:")
+                    warning("\n⚠️ Nenhuma cor GM detectada")
+                    info("💡 Dicas:")
                     info("   • Ajuste a sensibilidade de cor")
                     info("   • Verifique se há GMs na tela")
                     info("   • Configure cores específicas do servidor")
                     
             else:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_red_circle_detection(self):
         """Testa detecção específica de círculos vermelhos."""
         clear_screen()
         show_header("🔴 Teste de Círculos Vermelhos")
         
-        ui_info("📸 Capturando tela em 3 segundos...")
-        ui_info("🎮 Posicione a janela do jogo com círculos GM visíveis!")
+        info("📸 Capturando tela em 3 segundos...")
+        info("🎮 Posicione a janela do jogo com círculos GM visíveis!")
         time.sleep(3)
         
         try:
@@ -1369,7 +1380,7 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is not None:
-                ui_info("\n🔍 Procurando círculos vermelhos...")
+                info("\n🔍 Procurando círculos vermelhos...")
                 
                 # Simular detecção de círculos (algoritmo Hough Circle Transform)
                 import cv2
@@ -1408,7 +1419,7 @@ class GMDetectionMenu(BaseMenu):
                             red_circles.append((x, y, r))
                     
                     if red_circles:
-                        ui_success(f"\n✅ {len(red_circles)} círculos vermelhos detectados:")
+                        success(f"\n✅ {len(red_circles)} círculos vermelhos detectados:")
                         for i, (x, y, r) in enumerate(red_circles[:5], 1):  # Mostrar apenas os primeiros 5
                             info(f"   {i}. Centro: ({x}, {y}) - Raio: {r}px")
                             
@@ -1425,21 +1436,21 @@ class GMDetectionMenu(BaseMenu):
                         if len(red_circles) > 5:
                             info(f"   ... e mais {len(red_circles) - 5} círculos")
                     else:
-                        ui_warning("⚠️ Círculos detectados, mas nenhum é vermelho")
+                        warning("⚠️ Círculos detectados, mas nenhum é vermelho")
                 else:
-                    ui_warning("⚠️ Nenhum círculo detectado na tela")
-                    ui_info("💡 Dicas:")
+                    warning("⚠️ Nenhum círculo detectado na tela")
+                    info("💡 Dicas:")
                     info("   • Verifique se há círculos GM na tela")
                     info("   • Ajuste o tamanho mínimo/máximo de itens")
                     info("   • Certifique-se que os círculos estão bem visíveis")
                     
             else:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_item_sensitivity(self):
         """Testa configuração atual de sensibilidade para itens."""
@@ -1455,7 +1466,7 @@ class GMDetectionMenu(BaseMenu):
             
             item_config = config.get('item_detection', {})
             
-            ui_info("📊 Configurações atuais:")
+            info("📊 Configurações atuais:")
             info(f"   • Detection threshold: {item_config.get('detection_threshold', 0.6)}")
             info(f"   • Template threshold: {item_config.get('template_threshold', 0.7)}")
             info(f"   • Color sensitivity: {item_config.get('color_sensitivity', 25)}")
@@ -1473,29 +1484,29 @@ class GMDetectionMenu(BaseMenu):
                 (color_sensitivity / 60 * 40)  # Mais sensibilidade de cor = mais sensível
             )
             
-            ui_info(f"\n📊 Análise de sensibilidade:")
+            info(f"\n📊 Análise de sensibilidade:")
             info(f"   • Score de sensibilidade: {sensitivity_score:.1f}/100")
             
             if sensitivity_score >= 70:
                 sensitivity_level = "Muito alta"
-                ui_warning("⚠️ Sensibilidade muito alta - muitos falsos positivos possíveis")
+                warning("⚠️ Sensibilidade muito alta - muitos falsos positivos possíveis")
             elif sensitivity_score >= 50:
                 sensitivity_level = "Alta"
-                ui_info("📊 Sensibilidade alta - boa detecção com alguns falsos positivos")
+                info("📊 Sensibilidade alta - boa detecção com alguns falsos positivos")
             elif sensitivity_score >= 30:
                 sensitivity_level = "Média"
-                ui_success("✅ Sensibilidade balanceada - configuração recomendada")
+                success("✅ Sensibilidade balanceada - configuração recomendada")
             elif sensitivity_score >= 15:
                 sensitivity_level = "Baixa"
-                ui_info("📊 Sensibilidade baixa - poucos falsos positivos, pode perder itens")
+                info("📊 Sensibilidade baixa - poucos falsos positivos, pode perder itens")
             else:
                 sensitivity_level = "Muito baixa"
-                ui_warning("⚠️ Sensibilidade muito baixa - pode perder muitos itens")
+                warning("⚠️ Sensibilidade muito baixa - pode perder muitos itens")
             
             info(f"   • Nível: {sensitivity_level}")
             
             # Estimativa de performance
-            ui_info("\n🎯 Estimativa de performance:")
+            info("\n🎯 Estimativa de performance:")
             if sensitivity_score >= 60:
                 info("   • Detecções esperadas: Muitas (8-15 por tela)")
                 info("   • Falsos positivos: Altos")
@@ -1509,7 +1520,7 @@ class GMDetectionMenu(BaseMenu):
                 info("   • Falsos positivos: Baixos")
                 info("   • Itens perdidos: Altos")
             
-            ui_info("\n💡 Recomendações:")
+            info("\n💡 Recomendações:")
             if sensitivity_score >= 70:
                 info("   • Considere aumentar os thresholds")
                 info("   • Diminua a sensibilidade de cor")
@@ -1523,64 +1534,64 @@ class GMDetectionMenu(BaseMenu):
                 info("   • Teste em situações reais para ajustes finos")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_complete_item_detector(self, factory):
         """Executa teste completo do detector de itens."""
         clear_screen()
         show_header("🧪 Teste Completo do Detector de Itens")
         
-        ui_info("🔄 Executando todos os testes do detector de itens...")
+        info("🔄 Executando todos os testes do detector de itens...")
         
         # Teste 1: Criação básica
-        ui_info("\n1️⃣ Testando criação do detector...")
+        info("\n1️⃣ Testando criação do detector...")
         self._test_basic_item_detector(factory)
         
         # Teste 2: Detecção de templates
-        ui_info("\n2️⃣ Testando detecção de templates...")
+        info("\n2️⃣ Testando detecção de templates...")
         self._test_template_detection()
         
         # Teste 3: Detecção de cores GM
-        ui_info("\n3️⃣ Testando detecção de cores GM...")
+        info("\n3️⃣ Testando detecção de cores GM...")
         self._test_gm_color_detection()
         
         # Teste 4: Círculos vermelhos
-        ui_info("\n4️⃣ Testando círculos vermelhos...")
+        info("\n4️⃣ Testando círculos vermelhos...")
         self._test_red_circle_detection()
         
         # Teste 5: Sensibilidade
-        ui_info("\n5️⃣ Testando sensibilidade...")
+        info("\n5️⃣ Testando sensibilidade...")
         self._test_item_sensitivity()
         
         # Resumo final
         clear_screen()
         show_header("📊 Resumo do Teste Completo")
         
-        ui_success("✅ Teste completo do detector de itens finalizado!")
+        success("✅ Teste completo do detector de itens finalizado!")
         
-        ui_info("\n📋 Testes realizados:")
+        info("\n📋 Testes realizados:")
         info("   ✅ Criação do detector de itens")
         info("   ✅ Detecção baseada em templates")
         info("   ✅ Detecção de cores GM")
         info("   ✅ Detecção de círculos vermelhos")
         info("   ✅ Análise de sensibilidade")
         
-        ui_info("\n💡 Próximos passos:")
+        info("\n💡 Próximos passos:")
         info("   • Configure templates específicos do seu servidor")
         info("   • Ajuste sensibilidade baseado nos resultados")
         info("   • Teste com diferentes situações de jogo")
         info("   • Integre com sistema de navegação automática")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_all_detectors(self, factory):
         """Testa todos os detectores."""
         clear_screen()
         show_header("Teste Completo dos Detectores")
         
-        ui_info("🧪 Testando todos os detectores...")
+        info("🧪 Testando todos os detectores...")
         
         detectors_status = self._check_detectors_status(factory)
         
@@ -1594,20 +1605,20 @@ class GMDetectionMenu(BaseMenu):
             info(f"   {name}: {status_text}")
         
         if working == total:
-            ui_success("🎉 Todos os detectores estão funcionando!")
+            success("🎉 Todos os detectores estão funcionando!")
         elif working > 0:
-            ui_warning(f"⚠️ {total - working} detectores com problemas")
+            warning(f"⚠️ {total - working} detectores com problemas")
         else:
-            ui_error("❌ Nenhum detector está funcionando")
+            error("❌ Nenhum detector está funcionando")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_dependencies(self):
         """Mostra dependências necessárias."""
         clear_screen()
         show_header("Dependências do Sistema")
         
-        ui_info("📋 Dependências necessárias:")
+        info("📋 Dependências necessárias:")
         
         # Verificar dependências
         deps = {}
@@ -1642,7 +1653,7 @@ class GMDetectionMenu(BaseMenu):
         info(f"\n💡 Para instalar dependências:")
         info("   pip install opencv-python pytesseract numpy pillow")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_areas(self):
         """Configura áreas de detecção"""
@@ -1658,7 +1669,7 @@ class GMDetectionMenu(BaseMenu):
                 
                 # Mostrar estatísticas
                 stats = selector.get_statistics()
-                ui_info(f"📊 Total: {stats['total_areas']} áreas ({stats['enabled_areas']} ativas)")
+                info(f"📊 Total: {stats['total_areas']} áreas ({stats['enabled_areas']} ativas)")
                 
                 info("\n🎯 Opções:")
                 info("1. Ver todas as áreas")
@@ -1689,11 +1700,11 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '7':
                     self._reset_areas(selector)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro no sistema de áreas: {e}")
+            error(f"Erro no sistema de áreas: {e}")
             time.sleep(2)
     
     def _show_all_areas(self, selector):
@@ -1704,7 +1715,7 @@ class GMDetectionMenu(BaseMenu):
         all_areas = selector.get_all_areas()
         
         if not all_areas:
-            ui_warning("Nenhuma área configurada")
+            warning("Nenhuma área configurada")
         else:
             info(f"\n📍 {len(all_areas)} áreas configuradas:\n")
             
@@ -1718,7 +1729,7 @@ class GMDetectionMenu(BaseMenu):
                     info(f"  Posição: ({area.bounds.x}, {area.bounds.y})")
                 print()  # UI spacing - manter
         
-        safe_input("Pressione Enter para continuar...")
+        self.pause_for_user("Pressione Enter para continuar...")
     
     def _toggle_areas(self, selector):
         """Liga/desliga áreas."""
@@ -1748,13 +1759,13 @@ class GMDetectionMenu(BaseMenu):
                     area_id, area = area_list[index]
                     if selector.toggle_area(area_id):
                         new_status = "ativada" if not area.enabled else "desativada"
-                        ui_success(f"Área '{area.name}' {new_status}!")
+                        success(f"Área '{area.name}' {new_status}!")
                     else:
-                        ui_error("Erro ao alterar área!")
+                        error("Erro ao alterar área!")
                 else:
-                    ui_error("Número inválido!")
+                    error("Número inválido!")
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
             
             time.sleep(1)
     
@@ -1763,12 +1774,12 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("Criar Área Customizada")
         
-        ui_info("📝 Criando nova área de detecção")
+        info("📝 Criando nova área de detecção")
         
         try:
             name = safe_input("Nome da área: ").strip()
             if not name:
-                ui_error("Nome não pode estar vazio!")
+                error("Nome não pode estar vazio!")
                 time.sleep(2)
                 return
             
@@ -1783,15 +1794,15 @@ class GMDetectionMenu(BaseMenu):
                 if 0 <= type_index < len(types):
                     area_type = types[type_index]
                 else:
-                    ui_error("Tipo inválido!")
+                    error("Tipo inválido!")
                     time.sleep(2)
                     return
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
                 time.sleep(2)
                 return
             
-            ui_info("\n📐 Coordenadas (deixe vazio para usar padrão):")
+            info("\n📐 Coordenadas (deixe vazio para usar padrão):")
             
             x_str = safe_input("X (padrão 100): ").strip()
             x = int(x_str) if x_str else 100
@@ -1809,16 +1820,16 @@ class GMDetectionMenu(BaseMenu):
             area = selector.create_custom_area(name, area_type, x, y, width, height)
             
             if area:
-                ui_success(f"✅ Área '{name}' criada com sucesso!")
-                ui_info(f"   Posição: ({x}, {y})")
-                ui_info(f"   Tamanho: {width}x{height} pixels")
+                success(f"✅ Área '{name}' criada com sucesso!")
+                info(f"   Posição: ({x}, {y})")
+                info(f"   Tamanho: {width}x{height} pixels")
             else:
-                ui_error("❌ Erro ao criar área!")
+                error("❌ Erro ao criar área!")
                 
         except ValueError:
-            ui_error("Erro: Digite apenas números para coordenadas!")
+            error("Erro: Digite apenas números para coordenadas!")
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(3)
     
@@ -1832,7 +1843,7 @@ class GMDetectionMenu(BaseMenu):
         custom_areas = {k: v for k, v in all_areas.items() if k.startswith('custom_')}
         
         if not custom_areas:
-            ui_warning("Nenhuma área customizada encontrada!")
+            warning("Nenhuma área customizada encontrada!")
             time.sleep(2)
             return
         
@@ -1857,15 +1868,15 @@ class GMDetectionMenu(BaseMenu):
                 confirm = safe_input(f"Deletar '{area.name}'? (s/n): ")
                 if confirm.lower() == 's':
                     if selector.delete_custom_area(area_id):
-                        ui_success(f"Área '{area.name}' deletada!")
+                        success(f"Área '{area.name}' deletada!")
                     else:
-                        ui_error("Erro ao deletar área!")
+                        error("Erro ao deletar área!")
                 else:
-                    ui_info("Operação cancelada")
+                    info("Operação cancelada")
             else:
-                ui_error("Número inválido!")
+                error("Número inválido!")
         except ValueError:
-            ui_error("Digite um número válido!")
+            error("Digite um número válido!")
         
         time.sleep(2)
     
@@ -1876,7 +1887,7 @@ class GMDetectionMenu(BaseMenu):
         
         stats = selector.get_statistics()
         
-        ui_info("📊 Estatísticas Gerais:")
+        info("📊 Estatísticas Gerais:")
         info(f"   Total de áreas: {stats['total_areas']}")
         info(f"   Áreas ativas: {stats['enabled_areas']}")
         info(f"   Áreas inativas: {stats['disabled_areas']}")
@@ -1888,14 +1899,14 @@ class GMDetectionMenu(BaseMenu):
         for area_type, type_stats in stats['by_type'].items():
             info(f"   {area_type}: {type_stats['enabled']}/{type_stats['total']} ativas")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _reset_areas(self, selector):
         """Restaura configuração padrão."""
         clear_screen()
         show_header("Restaurar Configuração Padrão")
         
-        ui_warning("⚠️ Esta ação irá:")
+        warning("⚠️ Esta ação irá:")
         info("   • Remover todas as áreas customizadas")
         info("   • Restaurar áreas predefinidas")
         info("   • Resetar configurações para padrão")
@@ -1904,9 +1915,9 @@ class GMDetectionMenu(BaseMenu):
         
         if confirm.lower() == 's':
             selector.reset_to_defaults()
-            ui_success("✅ Configuração restaurada para padrão!")
+            success("✅ Configuração restaurada para padrão!")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
@@ -1915,7 +1926,7 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🖱️ Delimitação Visual de Áreas")
         
-        ui_info("🎯 Sistema Visual de Delimitação")
+        info("🎯 Sistema Visual de Delimitação")
         info("   • Capture automaticamente a tela")
         info("   • Clique e arraste para delimitar áreas")
         info("   • Defina Chat, Lista de Jogadores, Área do Jogo, etc.")
@@ -1932,7 +1943,7 @@ class GMDetectionMenu(BaseMenu):
         confirm = safe_input("\n🚀 Abrir interface visual? (s/n): ")
         
         if confirm.lower() != 's':
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
             time.sleep(1)
             return
         
@@ -1941,24 +1952,24 @@ class GMDetectionMenu(BaseMenu):
             try:
                 from gm_detection_v2.ui.visual_area_selector import VisualAreaSelector
                 
-                ui_info("🔧 Verificando interface visual...")
+                info("🔧 Verificando interface visual...")
                 
                 visual_selector = VisualAreaSelector()
                 
                 if visual_selector.is_available():
-                    ui_success("✅ Interface visual disponível!")
+                    success("✅ Interface visual disponível!")
                     
                     def on_areas_saved(areas_dict):
                         """Callback quando áreas são salvas."""
-                        ui_success(f"✅ {len(areas_dict)} áreas delimitadas com sucesso!")
+                        success(f"✅ {len(areas_dict)} áreas delimitadas com sucesso!")
                         
                         # Mostrar resumo das áreas criadas
                         for name, area in areas_dict.items():
-                            ui_info(f"   • {name}: {area.area_type.value} - {area.bounds.width}x{area.bounds.height}")
+                            info(f"   • {name}: {area.area_type.value} - {area.bounds.width}x{area.bounds.height}")
                     
                     visual_selector.callback = on_areas_saved
                     
-                    ui_warning("⚠️ A janela do menu será minimizada durante a captura")
+                    warning("⚠️ A janela do menu será minimizada durante a captura")
                     time.sleep(2)
                     
                     # Executar interface visual
@@ -1969,7 +1980,7 @@ class GMDetectionMenu(BaseMenu):
                     show_header("📊 Resultado da Delimitação Visual")
                     
                     if delimited_areas:
-                        ui_success(f"🎉 {len(delimited_areas)} áreas delimitadas com sucesso!")
+                        success(f"🎉 {len(delimited_areas)} áreas delimitadas com sucesso!")
                         
                         info("\n📍 Áreas criadas:")
                         for name, area in delimited_areas.items():
@@ -1980,22 +1991,22 @@ class GMDetectionMenu(BaseMenu):
                             info(f"     Cor: {area.color}")
                             print()  # UI spacing - manter
                         
-                        ui_info("💾 As áreas foram integradas ao sistema de detecção")
-                        ui_info("🔄 Use 'Ver todas as áreas' para verificar as novas áreas")
+                        info("💾 As áreas foram integradas ao sistema de detecção")
+                        info("🔄 Use 'Ver todas as áreas' para verificar as novas áreas")
                         
                     else:
-                        ui_warning("⚠️ Nenhuma área foi delimitada")
-                        ui_info("Você pode tentar novamente ou usar a criação manual")
+                        warning("⚠️ Nenhuma área foi delimitada")
+                        info("Você pode tentar novamente ou usar a criação manual")
                         
-                    safe_input("\nPressione Enter para continuar...")
+                    self.pause_for_user()
                     return
                     
             except ImportError:
                 pass  # Interface visual não disponível
             
             # Fallback para interface terminal
-            ui_warning("⚠️ Interface visual não disponível")
-            ui_info("🔧 Usando assistente de configuração por terminal...")
+            warning("⚠️ Interface visual não disponível")
+            info("🔧 Usando assistente de configuração por terminal...")
             
             time.sleep(1)
             
@@ -2009,7 +2020,7 @@ class GMDetectionMenu(BaseMenu):
             show_header("📊 Resultado da Configuração")
             
             if configured_areas:
-                ui_success(f"🎉 {len(configured_areas)} áreas configuradas com sucesso!")
+                success(f"🎉 {len(configured_areas)} áreas configuradas com sucesso!")
                 
                 info("\n📍 Áreas configuradas:")
                 for name, area in configured_areas.items():
@@ -2019,24 +2030,24 @@ class GMDetectionMenu(BaseMenu):
                     info(f"     Tamanho: {area.bounds.width}x{area.bounds.height}")
                     print()  # UI spacing - manter
                 
-                ui_info("💾 As áreas foram integradas ao sistema de detecção")
-                ui_info("🔄 Use 'Ver todas as áreas' para verificar as novas áreas")
-                ui_info("💡 Para interface visual: instale tkinter, pillow e pyautogui")
+                info("💾 As áreas foram integradas ao sistema de detecção")
+                info("🔄 Use 'Ver todas as áreas' para verificar as novas áreas")
+                info("💡 Para interface visual: instale tkinter, pillow e pyautogui")
                 
             else:
-                ui_warning("⚠️ Nenhuma área foi configurada")
-                ui_info("Você pode tentar novamente ou usar a criação manual")
+                warning("⚠️ Nenhuma área foi configurada")
+                info("Você pode tentar novamente ou usar a criação manual")
             
         except ImportError as e:
-            ui_error("❌ Dependências da interface visual não encontradas")
-            ui_warning("Instale as dependências necessárias:")
+            error("❌ Dependências da interface visual não encontradas")
+            warning("Instale as dependências necessárias:")
             info("   pip install pillow pyautogui tkinter")
             
         except Exception as e:
-            ui_error(f"❌ Erro na interface visual: {e}")
-            ui_info("💡 Tente usar a criação manual de áreas como alternativa")
+            error(f"❌ Erro na interface visual: {e}")
+            info("💡 Tente usar a criação manual de áreas como alternativa")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_responses(self):
         """Configura respostas a detecções"""
@@ -2051,7 +2062,7 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🧪 Teste do Sistema GM Detection v2")
             
-            ui_info("🔍 Tipos de teste disponíveis:")
+            info("🔍 Tipos de teste disponíveis:")
             info("1. Teste Básico de Componentes")
             info("2. Teste Individual de Detectores")
             info("3. Teste Completo de Todos os Detectores")
@@ -2083,7 +2094,7 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '8':
                 self._show_dependencies()
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 time.sleep(1)
     
     def _test_basic_components(self):
@@ -2099,90 +2110,90 @@ class GMDetectionMenu(BaseMenu):
             cache_adapter, cache_helper = create_cache_integration()
             
             if cache_adapter.is_available():
-                ui_success("✅ Cache unificado disponível")
+                success("✅ Cache unificado disponível")
             else:
-                ui_error("❌ Cache não disponível")
+                error("❌ Cache não disponível")
         except Exception as e:
-            ui_error(f"❌ Erro no cache: {e}")
+            error(f"❌ Erro no cache: {e}")
         
         # Verificar estrutura
-        ui_info("\nVerificando estrutura v2...")
+        info("\nVerificando estrutura v2...")
         try:
             from gm_detection_v2.core.entities.detection_result import DetectionResult
             from gm_detection_v2.core.entities.detection_area import DetectionRegion
             from gm_detection_v2.core.entities.gm_profile import GMProfile
-            ui_success("✅ Entidades do core carregadas")
+            success("✅ Entidades do core carregadas")
         except Exception as e:
-            ui_error(f"❌ Erro nas entidades: {e}")
+            error(f"❌ Erro nas entidades: {e}")
         
         # Verificar factory
-        ui_info("\nVerificando factory...")
+        info("\nVerificando factory...")
         try:
             from gm_detection_v2.infrastructure.factory import MinimalDetectorFactory
             factory = MinimalDetectorFactory()
-            ui_success("✅ Factory de detectores carregada")
+            success("✅ Factory de detectores carregada")
         except Exception as e:
-            ui_error(f"❌ Erro na factory: {e}")
+            error(f"❌ Erro na factory: {e}")
         
         # Verificar services
-        ui_info("\nVerificando serviços...")
+        info("\nVerificando serviços...")
         try:
             from gm_detection_v2.infrastructure.services.screen_capture_service import BasicScreenCaptureService
             service = BasicScreenCaptureService()
-            ui_success("✅ Screen Capture Service carregado")
+            success("✅ Screen Capture Service carregado")
             
             # Testar se está disponível
             if service.is_available():
-                ui_success("   ✅ MSS disponível para captura de tela")
+                success("   ✅ MSS disponível para captura de tela")
             else:
-                ui_warning("   ⚠️ MSS não disponível (instale: pip install mss)")
+                warning("   ⚠️ MSS não disponível (instale: pip install mss)")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no Screen Capture Service: {e}")
+            error(f"❌ Erro no Screen Capture Service: {e}")
         
         try:
             from gm_detection_v2.infrastructure.services.image_processing_service import BasicImageProcessingService
             service = BasicImageProcessingService()
-            ui_success("✅ Image Processing Service carregado")
+            success("✅ Image Processing Service carregado")
             
             # Testar disponibilidade do OpenCV
             if service.is_available():
-                ui_success("   ✅ OpenCV disponível para processamento de imagens")
+                success("   ✅ OpenCV disponível para processamento de imagens")
             else:
-                ui_warning("   ⚠️ OpenCV não disponível")
+                warning("   ⚠️ OpenCV não disponível")
                 
         except Exception as e:
-            ui_warning(f"⚠️ Image Processing Service: {e}")
+            warning(f"⚠️ Image Processing Service: {e}")
         
         try:
             from gm_detection_v2.infrastructure.services.template_matching_service import BasicTemplateMatchingService
-            ui_success("✅ Template Matching Service carregado")
+            success("✅ Template Matching Service carregado")
         except Exception as e:
-            ui_warning(f"⚠️ Template Matching Service: {e}")
+            warning(f"⚠️ Template Matching Service: {e}")
         
         try:
             from gm_detection_v2.infrastructure.services.ocr_service import BasicOCRService
             service = BasicOCRService()
-            ui_success("✅ OCR Service carregado")
+            success("✅ OCR Service carregado")
             
             # Testar disponibilidade do Tesseract de forma mais detalhada
             if service.is_available():
-                ui_success("   ✅ Tesseract disponível para OCR")
+                success("   ✅ Tesseract disponível para OCR")
             else:
-                ui_warning("   ⚠️ Tesseract não disponível - verificando detalhes...")
+                warning("   ⚠️ Tesseract não disponível - verificando detalhes...")
                 
                 # Diagnóstico detalhado
                 try:
                     import pytesseract
-                    ui_success("   ✅ pytesseract instalado")
+                    success("   ✅ pytesseract instalado")
                     
                     # Testar versão
                     try:
                         version = pytesseract.get_tesseract_version()
-                        ui_success(f"   ✅ Tesseract versão: {version}")
+                        success(f"   ✅ Tesseract versão: {version}")
                     except Exception as e:
-                        ui_warning(f"   ⚠️ Erro ao obter versão: {e}")
-                        ui_info("   💡 Tentando aplicar configuração automática...")
+                        warning(f"   ⚠️ Erro ao obter versão: {e}")
+                        info("   💡 Tentando aplicar configuração automática...")
                         
                         # Tentar usar o configurador automático
                         try:
@@ -2197,30 +2208,30 @@ class GMDetectionMenu(BaseMenu):
                                     
                                 # Testar novamente
                                 version = pytesseract.get_tesseract_version()
-                                ui_success(f"   ✅ Tesseract configurado: versão {version}")
-                                ui_success(f"   📁 Caminho: {tesseract_path}")
+                                success(f"   ✅ Tesseract configurado: versão {version}")
+                                success(f"   📁 Caminho: {tesseract_path}")
                             else:
-                                ui_error("   ❌ Tesseract não encontrado no sistema")
-                                ui_info("   💡 Execute: python heal/tesseract_setup.py --quick")
+                                error("   ❌ Tesseract não encontrado no sistema")
+                                info("   💡 Execute: python heal/tesseract_setup.py --quick")
                                 
                         except Exception as setup_error:
-                            ui_warning(f"   ⚠️ Erro na configuração automática: {setup_error}")
-                            ui_info("   💡 Solução manual: configurar caminho do Tesseract")
-                            ui_info("   💡 pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'")
+                            warning(f"   ⚠️ Erro na configuração automática: {setup_error}")
+                            info("   💡 Solução manual: configurar caminho do Tesseract")
+                            info("   💡 pytesseract.pytesseract.tesseract_cmd = r'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'")
                         
                 except ImportError:
-                    ui_error("   ❌ pytesseract não instalado: pip install pytesseract")
+                    error("   ❌ pytesseract não instalado: pip install pytesseract")
                 
         except Exception as e:
-            ui_warning(f"⚠️ OCR Service: {e}")
+            warning(f"⚠️ OCR Service: {e}")
         
         try:
             from gm_detection_v2.infrastructure.services.color_analysis_service import BasicColorAnalysisService
-            ui_success("✅ Color Analysis Service carregado")
+            success("✅ Color Analysis Service carregado")
         except Exception as e:
-            ui_warning(f"⚠️ Color Analysis Service: {e}")
+            warning(f"⚠️ Color Analysis Service: {e}")
         
-        safe_input("\n✅ Teste básico concluído. Pressione Enter para continuar...")
+        self.pause_for_user("✅ Teste básico concluído. Pressione Enter para continuar...")
     
     def _test_individual_detectors(self):
         """Teste individual de cada detector"""
@@ -2252,11 +2263,11 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '4':
                     self._test_item_detector_detailed(factory)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro no sistema de testes: {e}")
+            error(f"Erro no sistema de testes: {e}")
             time.sleep(2)
     
     def _test_visual_detector_detailed(self, factory):
@@ -2264,62 +2275,62 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🎨 Teste Detector Visual")
         
-        ui_info("🧪 Testando detector visual...")
+        info("🧪 Testando detector visual...")
         
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test_visual", name="Test Visual", description="Teste visual")
             
-            ui_info("Criando detector visual...")
+            info("Criando detector visual...")
             detector = factory.create_visual_detector({}, test_profile)
             
             if detector:
-                ui_success("✅ Detector visual criado!")
+                success("✅ Detector visual criado!")
                 
                 # Testar métodos básicos
-                ui_info("Testando métodos básicos...")
+                info("Testando métodos básicos...")
                 
                 # Verificar se tem método detect
                 if hasattr(detector, 'detect'):
-                    ui_success("✅ Método detect() disponível")
+                    success("✅ Método detect() disponível")
                 else:
-                    ui_warning("⚠️ Método detect() não encontrado")
+                    warning("⚠️ Método detect() não encontrado")
                 
                 # Verificar configuração
                 if hasattr(detector, 'config'):
-                    ui_success("✅ Configuração disponível")
+                    success("✅ Configuração disponível")
                 else:
-                    ui_warning("⚠️ Configuração não encontrada")
+                    warning("⚠️ Configuração não encontrada")
                 
-                ui_info("💡 Para teste real: use a opção 'Teste de Detecção Manual'")
+                info("💡 Para teste real: use a opção 'Teste de Detecção Manual'")
                 
             else:
-                ui_error("❌ Falha ao criar detector visual")
+                error("❌ Falha ao criar detector visual")
                 
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_chat_detector_detailed(self, factory):
         """Teste detalhado do detector de chat"""
         clear_screen()
         show_header("💬 Teste Detector de Chat")
         
-        ui_info("🧪 Testando detector de chat...")
+        info("🧪 Testando detector de chat...")
         
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test_chat", name="Test Chat", description="Teste chat")
             
-            ui_info("Criando detector de chat...")
+            info("Criando detector de chat...")
             detector = factory.create_chat_detector({}, test_profile)
             
             if detector:
-                ui_success("✅ Detector de chat criado!")
+                success("✅ Detector de chat criado!")
                 
                 # Testar com mensagens exemplo
-                ui_info("Testando com mensagens exemplo...")
+                info("Testando com mensagens exemplo...")
                 
                 test_messages = [
                     "Player teleported to map",
@@ -2329,38 +2340,38 @@ class GMDetectionMenu(BaseMenu):
                 ]
                 
                 for msg in test_messages:
-                    ui_info(f"Testando: '{msg}'")
+                    info(f"Testando: '{msg}'")
                     # Aqui poderia testar realmente se implementado
                     time.sleep(0.5)
                 
-                ui_success("✅ Teste de mensagens concluído")
+                success("✅ Teste de mensagens concluído")
                 
             else:
-                ui_error("❌ Falha ao criar detector de chat")
+                error("❌ Falha ao criar detector de chat")
                 
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_behavior_detector_detailed(self, factory):
         """Teste detalhado do detector comportamental"""
         clear_screen()
         show_header("🏃 Teste Detector Comportamental")
         
-        ui_info("🧪 Testando detector comportamental...")
+        info("🧪 Testando detector comportamental...")
         
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test_behavior", name="Test Behavior", description="Teste comportamental")
             
-            ui_info("Criando detector comportamental...")
+            info("Criando detector comportamental...")
             detector = factory.create_behavior_detector({}, test_profile)
             
             if detector:
-                ui_success("✅ Detector comportamental criado!")
+                success("✅ Detector comportamental criado!")
                 
-                ui_info("Simulando análise de padrões...")
+                info("Simulando análise de padrões...")
                 time.sleep(1)
                 
                 # Simular diferentes comportamentos
@@ -2372,38 +2383,38 @@ class GMDetectionMenu(BaseMenu):
                 ]
                 
                 for behavior in behaviors:
-                    ui_info(f"Analisando: {behavior}")
+                    info(f"Analisando: {behavior}")
                     time.sleep(0.5)
                 
-                ui_success("✅ Análise comportamental concluída")
+                success("✅ Análise comportamental concluída")
                 
             else:
-                ui_error("❌ Falha ao criar detector comportamental")
+                error("❌ Falha ao criar detector comportamental")
                 
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_item_detector_detailed(self, factory):
         """Teste detalhado do detector de itens"""
         clear_screen()
         show_header("🎯 Teste Detector de Itens")
         
-        ui_info("🧪 Testando detector de itens...")
+        info("🧪 Testando detector de itens...")
         
         try:
             from gm_detection_v2.core.entities.gm_profile import GMProfile
             test_profile = GMProfile(id="test_item", name="Test Item", description="Teste itens")
             
-            ui_info("Criando detector de itens...")
+            info("Criando detector de itens...")
             detector = factory.create_item_detector({}, test_profile)
             
             if detector:
-                ui_success("✅ Detector de itens criado!")
+                success("✅ Detector de itens criado!")
                 
                 # Verificar verificação handler
-                ui_info("Verificando handler de verificação...")
+                info("Verificando handler de verificação...")
                 try:
                     from gm_detection_v2.infrastructure.detectors.verification_handler import VerificationItemHandler
                     
@@ -2417,11 +2428,11 @@ class GMDetectionMenu(BaseMenu):
                             return []
                     
                     handler = VerificationItemHandler(MockScreenCapture(), MockTemplateService())
-                    ui_success("✅ Handler de verificação disponível")
+                    success("✅ Handler de verificação disponível")
                     
                     # Testar detecção REAL de templates
-                    ui_info("Testando detecção REAL de templates...")
-                    ui_warning("⚠️ Capturando tela para buscar itens GM...")
+                    info("Testando detecção REAL de templates...")
+                    warning("⚠️ Capturando tela para buscar itens GM...")
                     
                     try:
                         # Criar handler REAL (não mock)
@@ -2434,20 +2445,20 @@ class GMDetectionMenu(BaseMenu):
                         real_handler = VerificationItemHandler(real_screen_service, real_template_service)
                         
                         # Fazer detecção real com diagnóstico
-                        ui_info("🔍 Executando detecção de itens GM em tempo real...")
+                        info("🔍 Executando detecção de itens GM em tempo real...")
                         import asyncio
                         screen_image = asyncio.run(real_screen_service.capture_full_screen())
                         
                         if screen_image is not None:
                             height, width = screen_image.shape[:2]
-                            ui_info(f"📺 Tela capturada: {width}x{height} pixels")
+                            info(f"📺 Tela capturada: {width}x{height} pixels")
                             
                             # Salvar para debug (silencioso)
                             import cv2
                             cv2.imwrite("debug_screen_capture.png", screen_image)
                             
                             # Fazer detecção usando OpenCV otimizado
-                            ui_info("🎯 Procurando itens GM nos templates...")
+                            info("🎯 Procurando itens GM nos templates...")
                             
                             detections = []
                             for template_name, template_path in real_handler.verification_templates.items():
@@ -2467,17 +2478,17 @@ class GMDetectionMenu(BaseMenu):
                                             })
                                             
                                 except Exception as e:
-                                    ui_warning(f"⚠️ Erro ao processar {template_name}: {e}")
+                                    warning(f"⚠️ Erro ao processar {template_name}: {e}")
                             
                             # Mostrar resultados
                             if detections:
-                                ui_success(f"🎉 {len(detections)} item(s) GM detectado(s)!")
+                                success(f"🎉 {len(detections)} item(s) GM detectado(s)!")
                                 
                                 for i, detection in enumerate(detections, 1):
-                                    ui_success(f"\n📍 Detecção #{i}:")
-                                    ui_success(f"   🏷️ Tipo: {detection['type']}")
-                                    ui_success(f"   🎯 Confiança: {detection['confidence']:.1%}")
-                                    ui_success(f"   📍 Posição tela: ({detection['position'][0]}, {detection['position'][1]})")
+                                    success(f"\n📍 Detecção #{i}:")
+                                    success(f"   🏷️ Tipo: {detection['type']}")
+                                    success(f"   🎯 Confiança: {detection['confidence']:.1%}")
+                                    success(f"   📍 Posição tela: ({detection['position'][0]}, {detection['position'][1]})")
                                     
                                     # Calcular coordenadas reais usando o handler
                                     try:
@@ -2485,81 +2496,81 @@ class GMDetectionMenu(BaseMenu):
                                             'x': detection['position'][0],
                                             'y': detection['position'][1]
                                         })
-                                        ui_success(f"   🌍 Coordenadas REAIS: ({real_coords[0]}, {real_coords[1]})")
+                                        success(f"   🌍 Coordenadas REAIS: ({real_coords[0]}, {real_coords[1]})")
                                         
                                         # Verificar se conseguiu obter posição do jogador
                                         player_pos = real_handler._get_player_position()
                                         if player_pos:
-                                            ui_info(f"   👤 Jogador em: ({player_pos['x']}, {player_pos['y']})")
+                                            info(f"   👤 Jogador em: ({player_pos['x']}, {player_pos['y']})")
                                             
                                             # Calcular distância
                                             distance_x = real_coords[0] - player_pos['x']
                                             distance_y = real_coords[1] - player_pos['y']
                                             distance_total = (distance_x**2 + distance_y**2)**0.5
                                             
-                                            ui_info(f"   📏 Offset: {distance_x:+d} SQM (X), {distance_y:+d} SQM (Y)")
-                                            ui_info(f"   📐 Distância total: {distance_total:.1f} SQM")
+                                            info(f"   📏 Offset: {distance_x:+d} SQM (X), {distance_y:+d} SQM (Y)")
+                                            info(f"   📐 Distância total: {distance_total:.1f} SQM")
                                             
                                             # Sistema simplificado - valores fixos que funcionam
-                                            ui_info(f"\n🔧 SISTEMA UNIFICADO:")
-                                            ui_info(f"   ✅ Centro do jogo: (728, 350)")
-                                            ui_info(f"   ✅ Pixels por SQM: 32")
-                                            ui_info(f"   📊 Usando método OpenCV direto")
+                                            info(f"\n🔧 SISTEMA UNIFICADO:")
+                                            info(f"   ✅ Centro do jogo: (728, 350)")
+                                            info(f"   ✅ Pixels por SQM: 32")
+                                            info(f"   📊 Usando método OpenCV direto")
                                             
                                         else:
-                                            ui_warning(f"   ⚠️ Coordenadas estimadas (jogador não detectado)")
+                                            warning(f"   ⚠️ Coordenadas estimadas (jogador não detectado)")
                                             
                                     except Exception as e:
-                                        ui_error(f"   ❌ Erro ao calcular coordenadas: {e}")
-                                        ui_info(f"   💡 Sistema requer posição do jogador para conversão")
+                                        error(f"   ❌ Erro ao calcular coordenadas: {e}")
+                                        info(f"   💡 Sistema requer posição do jogador para conversão")
                                 
-                                ui_info(f"\n📊 Sistema pronto para responder automaticamente!")
+                                info(f"\n📊 Sistema pronto para responder automaticamente!")
                                 
                             else:
-                                ui_warning("❌ Nenhum item GM detectado na tela atual")
-                                ui_info("💡 Certifique-se que há setas/círculos GM visíveis")
+                                warning("❌ Nenhum item GM detectado na tela atual")
+                                info("💡 Certifique-se que há setas/círculos GM visíveis")
                         
                         # Teste do método original com threshold atualizado
-                        ui_info("\n🔄 Testando detecção oficial do sistema...")
+                        info("\n🔄 Testando detecção oficial do sistema...")
                         detection_result = real_handler.detect_verification_items(screen_image)
                         
                         if detection_result:
-                            ui_success("✅ Sistema oficial também detectou!")
-                            ui_success(f"   🏷️ Tipo: {detection_result['type']}")
-                            ui_success(f"   🎯 Confiança: {detection_result['confidence']:.1%}")
+                            success("✅ Sistema oficial também detectou!")
+                            success(f"   🏷️ Tipo: {detection_result['type']}")
+                            success(f"   🎯 Confiança: {detection_result['confidence']:.1%}")
                             
                             stats = real_handler.get_statistics()
-                            ui_info(f"📈 Total de detecções: {stats['total_verifications']}")
+                            info(f"📈 Total de detecções: {stats['total_verifications']}")
                         else:
-                            ui_info("ℹ️ Sistema oficial: threshold pode precisar ajuste")
+                            info("ℹ️ Sistema oficial: threshold pode precisar ajuste")
                             
                         # Info dos templates
-                        ui_info(f"\n📋 Templates ativos: {len(real_handler.verification_templates)}")
+                        info(f"\n📋 Templates ativos: {len(real_handler.verification_templates)}")
                         for name in real_handler.verification_templates.keys():
-                            ui_info(f"   • {name.replace('_', ' ').title()}")
+                            info(f"   • {name.replace('_', ' ').title()}")
                         
                     except Exception as detection_error:
-                        ui_error(f"❌ Erro na detecção real: {detection_error}")
+                        error(f"❌ Erro na detecção real: {detection_error}")
                     
-                    ui_success("✅ Teste de detecção real concluído")
+                    success("✅ Teste de detecção real concluído")
                     
                 except Exception as e:
-                    ui_warning(f"⚠️ Handler de verificação: {e}")
+                    warning(f"⚠️ Handler de verificação: {e}")
                 
             else:
-                ui_error("❌ Falha ao criar detector de itens")
+                error("❌ Falha ao criar detector de itens")
                 
         except Exception as e:
-            ui_error(f"❌ Erro: {e}")
+            error(f"❌ Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_verification_system(self):
         """Teste específico do sistema de verificação"""
         clear_screen()
         show_header("🎯 Teste Sistema de Verificação")
         
-        ui_info("🧪 Testando sistema de verificação de setas/items...")
+        info("🧪 Testando sistema de verificação de setas/items...")
         
         try:
             from gm_detection_v2.infrastructure.detectors.verification_handler import VerificationItemHandler
@@ -2574,19 +2585,19 @@ class GMDetectionMenu(BaseMenu):
                     return []
             
             handler = VerificationItemHandler(MockScreenCapture(), MockTemplateService())
-            ui_success("✅ Handler de verificação carregado")
+            success("✅ Handler de verificação carregado")
             
             # Verificar templates disponíveis
-            ui_info("Verificando templates disponíveis...")
+            info("Verificando templates disponíveis...")
             
             # Verificar templates usando o handler
             templates_loaded = handler.verification_templates
             if templates_loaded:
-                ui_success(f"✅ {len(templates_loaded)} templates carregados pelo handler:")
+                success(f"✅ {len(templates_loaded)} templates carregados pelo handler:")
                 for name, path in templates_loaded.items():
                     info(f"   • {name}: {path}")
             else:
-                ui_warning("⚠️ Nenhum template carregado pelo handler")
+                warning("⚠️ Nenhum template carregado pelo handler")
             
             # Verificar diretório diretamente
             template_path = "gm_detection_v2/templates/verification/"
@@ -2596,39 +2607,39 @@ class GMDetectionMenu(BaseMenu):
                 if os.path.exists(template_path):
                     all_templates = [f for f in os.listdir(template_path) if f.endswith('.png')]
                     if all_templates:
-                        ui_info(f"\n📁 {len(all_templates)} arquivos .png no diretório:")
+                        info(f"\n📁 {len(all_templates)} arquivos .png no diretório:")
                         for template in all_templates:
                             info(f"   • {template}")
                     else:
-                        ui_warning("⚠️ Nenhum arquivo .png no diretório")
+                        warning("⚠️ Nenhum arquivo .png no diretório")
                 else:
-                    ui_warning("⚠️ Diretório de templates não encontrado")
-                    ui_info(f"📁 Esperado em: {template_path}")
+                    warning("⚠️ Diretório de templates não encontrado")
+                    info(f"📁 Esperado em: {template_path}")
                     
             except Exception as e:
-                ui_warning(f"⚠️ Erro ao verificar diretório: {e}")
+                warning(f"⚠️ Erro ao verificar diretório: {e}")
             
             # Testar detecção
-            ui_info("\n🧪 Testando método de detecção...")
+            info("\n🧪 Testando método de detecção...")
             try:
                 detection_result = handler.detect_verification_items()
                 if detection_result is None:
-                    ui_success("✅ Método detect_verification_items() funcional (sem detecções)")
+                    success("✅ Método detect_verification_items() funcional (sem detecções)")
                 else:
-                    ui_success(f"✅ Detecção funcionou: {detection_result}")
+                    success(f"✅ Detecção funcionou: {detection_result}")
             except Exception as e:
-                ui_warning(f"⚠️ Erro no método de detecção: {e}")
+                warning(f"⚠️ Erro no método de detecção: {e}")
             
             # Mostrar estatísticas
             try:
                 stats = handler.get_statistics()
-                ui_info(f"\n📊 Estatísticas do handler:")
+                info(f"\n📊 Estatísticas do handler:")
                 for key, value in stats.items():
                     info(f"   • {key}: {value}")
             except Exception as e:
-                ui_warning(f"⚠️ Erro ao obter estatísticas: {e}")
+                warning(f"⚠️ Erro ao obter estatísticas: {e}")
             
-            ui_info("\n💡 Para teste REAL de detecção:")
+            info("\n💡 Para teste REAL de detecção:")
             info("   • Use opção 6 'Teste de Detecção Manual' para captura real de tela")
             info("   • Use opção 1 'Iniciar/Parar Sistema' para ativar detecção contínua")
             info("   • Os templates já estão carregados e funcionais!")
@@ -2637,16 +2648,16 @@ class GMDetectionMenu(BaseMenu):
             info("   Use a opção 'Capturar Templates de Verificação' no menu principal")
             
         except Exception as e:
-            ui_error(f"❌ Erro no sistema de verificação: {e}")
+            error(f"❌ Erro no sistema de verificação: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_manual_detection(self):
         """Teste manual de detecção em tempo real"""
         clear_screen()
         show_header("🔍 Teste Manual de Detecção")
         
-        ui_warning("⚠️ Este teste captura a tela em tempo real")
+        warning("⚠️ Este teste captura a tela em tempo real")
         confirm = safe_input("Continuar com o teste manual? (s/n): ")
         
         if confirm.lower() != 's':
@@ -2655,54 +2666,54 @@ class GMDetectionMenu(BaseMenu):
         try:
             detector = self._get_detector()
             if not detector:
-                ui_error("❌ Sistema de detecção não disponível")
+                error("❌ Sistema de detecção não disponível")
                 return
             
-            ui_info("🔄 Iniciando teste manual...")
-            ui_info("Pressione Ctrl+C para parar")
+            info("🔄 Iniciando teste manual...")
+            info("Pressione Ctrl+C para parar")
             
             # Executar algumas detecções de teste
             for i in range(5):
-                ui_info(f"🔍 Teste {i+1}/5...")
+                info(f"🔍 Teste {i+1}/5...")
                 
                 try:
                     # Tentar detecção manual
                     result = detector.test_detection()
                     if result:
-                        ui_success("✅ Detecção executada com sucesso")
+                        success("✅ Detecção executada com sucesso")
                     else:
-                        ui_info("ℹ️ Nenhuma detecção")
+                        info("ℹ️ Nenhuma detecção")
                         
                 except Exception as e:
-                    ui_warning(f"⚠️ Erro na detecção: {e}")
+                    warning(f"⚠️ Erro na detecção: {e}")
                 
                 time.sleep(2)
                 
-            ui_success("✅ Teste manual concluído")
+            success("✅ Teste manual concluído")
             
         except KeyboardInterrupt:
-            ui_info("\n⏹️ Teste interrompido pelo usuário")
+            info("\n⏹️ Teste interrompido pelo usuário")
         except Exception as e:
-            ui_error(f"❌ Erro no teste manual: {e}")
+            error(f"❌ Erro no teste manual: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_performance_cache(self):
         """Teste de performance e cache"""
         clear_screen()
         show_header("⚡ Teste de Performance e Cache")
         
-        ui_info("🧪 Testando performance e cache...")
+        info("🧪 Testando performance e cache...")
         
         try:
             from gm_detection_v2.integration.cache_integration import create_cache_integration
             cache_adapter, cache_helper = create_cache_integration()
             
             if cache_adapter.is_available():
-                ui_success("✅ Cache disponível")
+                success("✅ Cache disponível")
                 
                 # Teste de performance
-                ui_info("Executando teste de performance...")
+                info("Executando teste de performance...")
                 
                 import time
                 start_time = time.time()
@@ -2719,35 +2730,35 @@ class GMDetectionMenu(BaseMenu):
                     cached_data = cache_adapter.get(test_key)
                     
                     if cached_data:
-                        ui_info(f"✅ Cache {i+1}/10: OK")
+                        info(f"✅ Cache {i+1}/10: OK")
                     else:
-                        ui_warning(f"⚠️ Cache {i+1}/10: Falhou")
+                        warning(f"⚠️ Cache {i+1}/10: Falhou")
                 
                 end_time = time.time()
                 duration = (end_time - start_time) * 1000
                 
-                ui_success(f"✅ Teste de cache concluído em {duration:.1f}ms")
+                success(f"✅ Teste de cache concluído em {duration:.1f}ms")
                 
                 # Mostrar estatísticas
                 performance = cache_helper.get_performance_summary()
-                ui_info("\n📊 Estatísticas do cache:")
+                info("\n📊 Estatísticas do cache:")
                 for cache_type, stats in performance.get('cache_stats', {}).items():
                     info(f"  • {cache_type}: {stats.get('size', 0)} items")
                 
             else:
-                ui_error("❌ Cache não disponível")
+                error("❌ Cache não disponível")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste de performance: {e}")
+            error(f"❌ Erro no teste de performance: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_all_detectors_complete(self):
         """Teste completo de todos os detectores com logs detalhados"""
         clear_screen()
         show_header("🧪 Teste Completo - Todos os Detectores")
         
-        ui_info("🔄 Executando teste completo do sistema...")
+        info("🔄 Executando teste completo do sistema...")
         
         try:
             from gm_detection_v2.infrastructure.factory import MinimalDetectorFactory
@@ -2758,84 +2769,84 @@ class GMDetectionMenu(BaseMenu):
             passed_tests = 0
             failed_tests = 0
             
-            ui_info(f"📊 Iniciando {total_tests} testes...\n")
+            info(f"📊 Iniciando {total_tests} testes...\n")
             
             # Teste 1: Visual
-            ui_info("1️⃣ Testando Detector Visual...")
+            info("1️⃣ Testando Detector Visual...")
             try:
                 self._test_visual_detector(factory)
                 passed_tests += 1
-                ui_success("   ✅ Visual: PASSOU")
+                success("   ✅ Visual: PASSOU")
             except:
                 failed_tests += 1
-                ui_error("   ❌ Visual: FALHOU")
+                error("   ❌ Visual: FALHOU")
             
             # Teste 2: Chat  
-            ui_info("2️⃣ Testando Detector de Chat...")
+            info("2️⃣ Testando Detector de Chat...")
             try:
                 self._test_chat_detector(factory)
                 passed_tests += 1
-                ui_success("   ✅ Chat: PASSOU")
+                success("   ✅ Chat: PASSOU")
             except:
                 failed_tests += 1
-                ui_error("   ❌ Chat: FALHOU")
+                error("   ❌ Chat: FALHOU")
             
             # Teste 3: Comportamental
-            ui_info("3️⃣ Testando Detector Comportamental...")
+            info("3️⃣ Testando Detector Comportamental...")
             try:
                 self._test_behavior_detector(factory)
                 passed_tests += 1
-                ui_success("   ✅ Comportamental: PASSOU")
+                success("   ✅ Comportamental: PASSOU")
             except:
                 failed_tests += 1
-                ui_error("   ❌ Comportamental: FALHOU")
+                error("   ❌ Comportamental: FALHOU")
             
             # Teste 4: Itens
-            ui_info("4️⃣ Testando Detector de Itens...")
+            info("4️⃣ Testando Detector de Itens...")
             try:
                 self._test_item_detector(factory)
                 passed_tests += 1
-                ui_success("   ✅ Itens: PASSOU")
+                success("   ✅ Itens: PASSOU")
             except:
                 failed_tests += 1
-                ui_error("   ❌ Itens: FALHOU")
+                error("   ❌ Itens: FALHOU")
             
             # Resultado final
-            ui_info(f"\n📊 RESULTADO FINAL:")
-            ui_info(f"   ✅ Passaram: {passed_tests}/{total_tests}")
-            ui_info(f"   ❌ Falharam: {failed_tests}/{total_tests}")
+            info(f"\n📊 RESULTADO FINAL:")
+            info(f"   ✅ Passaram: {passed_tests}/{total_tests}")
+            info(f"   ❌ Falharam: {failed_tests}/{total_tests}")
             
             success_rate = (passed_tests / total_tests) * 100
             
             if success_rate == 100:
-                ui_success("🎉 TODOS OS TESTES PASSARAM!")
+                success("🎉 TODOS OS TESTES PASSARAM!")
             elif success_rate >= 75:
-                ui_success(f"✅ Sistema funcional ({success_rate:.0f}% sucesso)")
+                success(f"✅ Sistema funcional ({success_rate:.0f}% sucesso)")
             elif success_rate >= 50:
-                ui_warning(f"⚠️ Sistema parcial ({success_rate:.0f}% sucesso)")
+                warning(f"⚠️ Sistema parcial ({success_rate:.0f}% sucesso)")
             else:
-                ui_error(f"❌ Sistema com problemas ({success_rate:.0f}% sucesso)")
+                error(f"❌ Sistema com problemas ({success_rate:.0f}% sucesso)")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste completo: {e}")
+            error(f"❌ Erro no teste completo: {e}")
         
-        safe_input("\n✅ Teste completo finalizado. Pressione Enter para continuar...")
+        self.pause_for_user("✅ Teste completo finalizado. Pressione Enter para continuar...")
     
     def _show_history(self):
         """Mostra histórico de detecções"""
         clear_screen()
         show_header("Histórico de Detecções")
         
-        ui_info("Histórico será implementado com o sistema completo")
+        info("Histórico será implementado com o sistema completo")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_statistics(self):
         """Mostra estatísticas do sistema v2"""
         clear_screen()
         show_header("Estatísticas do Sistema")
         
-        ui_info("📊 Sistema GM Detection v2 - Estatísticas")
+        info("📊 Sistema GM Detection v2 - Estatísticas")
         
         try:
             # Tentar obter estatísticas do cache
@@ -2843,26 +2854,26 @@ class GMDetectionMenu(BaseMenu):
             cache_adapter, cache_helper = create_cache_integration()
             
             if cache_adapter.is_available():
-                ui_success("💾 Cache unificado disponível")
+                success("💾 Cache unificado disponível")
                 
                 # Estatísticas do cache
                 performance = cache_helper.get_performance_summary()
                 
-                ui_info("\n📈 Performance do Cache:")
+                info("\n📈 Performance do Cache:")
                 for cache_type, stats in performance.get('cache_stats', {}).items():
-                    ui_info(f"  • {cache_type}: {stats['hit_rate']:.1%} hit rate, {stats['size']} items")
-                    ui_info(f"    Tempo médio: {stats.get('avg_get_time_ms', 0):.1f}ms")
+                    info(f"  • {cache_type}: {stats['hit_rate']:.1%} hit rate, {stats['size']} items")
+                    info(f"    Tempo médio: {stats.get('avg_get_time_ms', 0):.1f}ms")
             else:
-                ui_warning("Cache não disponível")
+                warning("Cache não disponível")
                 
         except Exception as e:
-            ui_error(f"Erro ao obter estatísticas: {e}")
+            error(f"Erro ao obter estatísticas: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _clear_cache(self):
         """Limpa cache do sistema v2"""
-        ui_info("🗑️ Cache do GM Detection v2")
+        info("🗑️ Cache do GM Detection v2")
         confirm = safe_input("Limpar todo o cache? (s/n): ")
         
         if confirm.lower() == 's':
@@ -2878,15 +2889,15 @@ class GMDetectionMenu(BaseMenu):
                     # Executar de forma síncrona
                     try:
                         asyncio.run(clear_cache_async())
-                        ui_success("💾 Cache limpo com sucesso!")
+                        success("💾 Cache limpo com sucesso!")
                     except:
                         # Fallback
-                        ui_success("Cache limpo!")
+                        success("Cache limpo!")
                 else:
-                    ui_error("Cache não disponível")
+                    error("Cache não disponível")
                     
             except Exception as e:
-                ui_error(f"Erro ao limpar cache: {e}")
+                error(f"Erro ao limpar cache: {e}")
         
         time.sleep(2)
     
@@ -2904,7 +2915,7 @@ class GMDetectionMenu(BaseMenu):
         keywords = keyword_manager.get_all_keywords()
         
         if not keywords:
-            ui_warning("Nenhuma palavra-chave configurada!")
+            warning("Nenhuma palavra-chave configurada!")
         else:
             # Agrupar por categoria
             by_category = {}
@@ -2926,19 +2937,19 @@ class GMDetectionMenu(BaseMenu):
                     if kw.description:
                         info(f"     📝 {kw.description}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _add_keyword(self, keyword_manager):
         """Adiciona nova palavra-chave."""
         clear_screen()
         show_header("➕ Adicionar Palavra-chave")
         
-        ui_info("📝 Criando nova palavra-chave...")
+        info("📝 Criando nova palavra-chave...")
         
         try:
             keyword = safe_input("Palavra-chave: ").strip()
             if not keyword:
-                ui_error("Palavra-chave não pode estar vazia!")
+                error("Palavra-chave não pode estar vazia!")
                 time.sleep(2)
                 return
             
@@ -2970,12 +2981,12 @@ class GMDetectionMenu(BaseMenu):
             
             if keyword_manager.add_keyword(keyword, category, confidence, case_sensitive, match_whole_word, description):
                 keyword_manager.save_keywords()
-                ui_success(f"✅ Palavra-chave '{keyword}' adicionada!")
+                success(f"✅ Palavra-chave '{keyword}' adicionada!")
             else:
-                ui_error("❌ Erro ao adicionar palavra-chave (pode já existir)")
+                error("❌ Erro ao adicionar palavra-chave (pode já existir)")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(2)
     
@@ -2988,7 +2999,7 @@ class GMDetectionMenu(BaseMenu):
             # Listar palavras-chave disponíveis
             keywords = keyword_manager.get_all_keywords()
             if not keywords:
-                ui_warning("Nenhuma palavra-chave encontrada!")
+                warning("Nenhuma palavra-chave encontrada!")
                 time.sleep(2)
                 return
             
@@ -3007,7 +3018,7 @@ class GMDetectionMenu(BaseMenu):
                 if 0 <= index < len(keywords):
                     keyword = keywords[index]
                     
-                    ui_info(f"Editando: {keyword.keyword}")
+                    info(f"Editando: {keyword.keyword}")
                     
                     # Editar propriedades
                     new_keyword = safe_input(f"Nova palavra ({keyword.keyword}): ").strip()
@@ -3027,17 +3038,17 @@ class GMDetectionMenu(BaseMenu):
                     # Atualizar palavra-chave
                     if keyword_manager.update_keyword(keyword.keyword, new_keyword, new_confidence, new_enabled):
                         keyword_manager.save_keywords()
-                        ui_success(f"✅ Palavra-chave '{new_keyword}' atualizada!")
+                        success(f"✅ Palavra-chave '{new_keyword}' atualizada!")
                     else:
-                        ui_error("❌ Erro ao atualizar palavra-chave")
+                        error("❌ Erro ao atualizar palavra-chave")
                         
                 else:
-                    ui_error("Número inválido!")
+                    error("Número inválido!")
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(2)
     
@@ -3050,7 +3061,7 @@ class GMDetectionMenu(BaseMenu):
             # Listar palavras-chave disponíveis
             keywords = keyword_manager.get_all_keywords()
             if not keywords:
-                ui_warning("Nenhuma palavra-chave encontrada!")
+                warning("Nenhuma palavra-chave encontrada!")
                 time.sleep(2)
                 return
             
@@ -3074,19 +3085,19 @@ class GMDetectionMenu(BaseMenu):
                     if confirm.lower() == 's':
                         if keyword_manager.remove_keyword(keyword.keyword):
                             keyword_manager.save_keywords()
-                            ui_success(f"✅ Palavra-chave '{keyword.keyword}' removida!")
+                            success(f"✅ Palavra-chave '{keyword.keyword}' removida!")
                         else:
-                            ui_error("❌ Erro ao remover palavra-chave")
+                            error("❌ Erro ao remover palavra-chave")
                     else:
-                        ui_info("Operação cancelada")
+                        info("Operação cancelada")
                         
                 else:
-                    ui_error("Número inválido!")
+                    error("Número inválido!")
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(2)
     
@@ -3099,7 +3110,7 @@ class GMDetectionMenu(BaseMenu):
             # Listar palavras-chave disponíveis
             keywords = keyword_manager.get_all_keywords()
             if not keywords:
-                ui_warning("Nenhuma palavra-chave encontrada!")
+                warning("Nenhuma palavra-chave encontrada!")
                 time.sleep(2)
                 return
             
@@ -3122,17 +3133,17 @@ class GMDetectionMenu(BaseMenu):
                     
                     if keyword_manager.toggle_keyword(keyword.keyword):
                         keyword_manager.save_keywords()
-                        ui_success(f"✅ Palavra-chave '{keyword.keyword}' alterada de {old_status} para {new_status}!")
+                        success(f"✅ Palavra-chave '{keyword.keyword}' alterada de {old_status} para {new_status}!")
                     else:
-                        ui_error("❌ Erro ao alterar palavra-chave")
+                        error("❌ Erro ao alterar palavra-chave")
                         
                 else:
-                    ui_error("Número inválido!")
+                    error("Número inválido!")
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(2)
     
@@ -3144,7 +3155,7 @@ class GMDetectionMenu(BaseMenu):
         try:
             keywords = keyword_manager.get_all_keywords()
             if not keywords:
-                ui_warning("Nenhuma palavra-chave encontrada!")
+                warning("Nenhuma palavra-chave encontrada!")
                 time.sleep(2)
                 return
             
@@ -3156,7 +3167,7 @@ class GMDetectionMenu(BaseMenu):
                 by_category[kw.category].append(kw)
             
             # Mostrar estatísticas por categoria
-            ui_info("📊 Estatísticas por categoria:")
+            info("📊 Estatísticas por categoria:")
             for category, category_keywords in by_category.items():
                 category_name = keyword_manager.categories.get(category, category)
                 total = len(category_keywords)
@@ -3194,14 +3205,14 @@ class GMDetectionMenu(BaseMenu):
                             info(f"     📝 {kw.description}")
                     
                 else:
-                    ui_error("Número inválido!")
+                    error("Número inválido!")
             except ValueError:
-                ui_error("Digite um número válido!")
+                error("Digite um número válido!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _search_keywords(self, keyword_manager):
@@ -3213,7 +3224,7 @@ class GMDetectionMenu(BaseMenu):
             search_term = safe_input("Digite o termo para buscar (palavras parciais): ").strip().lower()
             
             if not search_term:
-                ui_warning("Termo de busca não pode estar vazio!")
+                warning("Termo de busca não pode estar vazio!")
                 time.sleep(2)
                 return
             
@@ -3231,9 +3242,9 @@ class GMDetectionMenu(BaseMenu):
             show_header(f"🔍 Resultados para: '{search_term}'")
             
             if not matches:
-                ui_warning("Nenhuma palavra-chave encontrada!")
+                warning("Nenhuma palavra-chave encontrada!")
             else:
-                ui_success(f"✅ {len(matches)} palavra(s)-chave encontrada(s):")
+                success(f"✅ {len(matches)} palavra(s)-chave encontrada(s):")
                 
                 for kw in sorted(matches, key=lambda x: x.keyword):
                     status = "🟢" if kw.enabled else "🔴"
@@ -3252,9 +3263,9 @@ class GMDetectionMenu(BaseMenu):
                     print()  # Linha em branco
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _test_keywords(self, keyword_manager):
@@ -3263,13 +3274,13 @@ class GMDetectionMenu(BaseMenu):
         show_header("🧪 Testar Palavras-chave")
         
         try:
-            ui_info("💡 Digite um texto para testar contra as palavras-chave ativas")
-            ui_info("Exemplo: 'GM entrou no jogo' ou 'Admin teleportou player'")
+            info("💡 Digite um texto para testar contra as palavras-chave ativas")
+            info("Exemplo: 'GM entrou no jogo' ou 'Admin teleportou player'")
             
             test_text = safe_input("\nTexto para testar: ").strip()
             
             if not test_text:
-                ui_warning("Texto não pode estar vazio!")
+                warning("Texto não pode estar vazio!")
                 time.sleep(2)
                 return
             
@@ -3297,14 +3308,14 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🧪 Resultado do Teste")
             
-            ui_info(f"📝 Texto testado: '{test_text}'")
-            ui_info(f"🔍 Testado contra {len(active_keywords)} palavras-chave ativas")
+            info(f"📝 Texto testado: '{test_text}'")
+            info(f"🔍 Testado contra {len(active_keywords)} palavras-chave ativas")
             
             if not matches:
-                ui_warning("❌ Nenhuma palavra-chave detectada!")
-                ui_info("✅ Texto seguro - não contém termos suspeitos")
+                warning("❌ Nenhuma palavra-chave detectada!")
+                info("✅ Texto seguro - não contém termos suspeitos")
             else:
-                ui_error(f"🚨 {len(matches)} palavra(s)-chave detectada(s):")
+                error(f"🚨 {len(matches)} palavra(s)-chave detectada(s):")
                 
                 # Ordenar por confiança (maior primeiro)
                 matches.sort(key=lambda x: x.confidence, reverse=True)
@@ -3326,16 +3337,16 @@ class GMDetectionMenu(BaseMenu):
                 
                 highest_confidence = max(kw.confidence for kw in matches)
                 if highest_confidence >= 0.8:
-                    ui_error("🚨 RESULTADO: Texto altamente suspeito!")
+                    error("🚨 RESULTADO: Texto altamente suspeito!")
                 elif highest_confidence >= 0.6:
-                    ui_warning("⚠️ RESULTADO: Texto moderadamente suspeito")
+                    warning("⚠️ RESULTADO: Texto moderadamente suspeito")
                 else:
-                    ui_info("ℹ️ RESULTADO: Texto com baixo nível de suspeita")
+                    info("ℹ️ RESULTADO: Texto com baixo nível de suspeita")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _show_keyword_statistics(self, keyword_manager):
@@ -3348,7 +3359,7 @@ class GMDetectionMenu(BaseMenu):
             keywords = keyword_manager.get_all_keywords()
             
             # Estatísticas gerais
-            ui_info("📈 Estatísticas Gerais:")
+            info("📈 Estatísticas Gerais:")
             info(f"   📝 Total de palavras-chave: {stats['total_keywords']}")
             info(f"   🟢 Ativas: {stats['enabled_keywords']}")
             info(f"   🔴 Inativas: {stats['total_keywords'] - stats['enabled_keywords']}")
@@ -3408,9 +3419,9 @@ class GMDetectionMenu(BaseMenu):
             info(f"   • Palavras palavra-completa: {sum(1 for kw in keywords if getattr(kw, 'match_whole_word', True))}")
             
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _import_export_keywords(self, keyword_manager):
@@ -3439,10 +3450,10 @@ class GMDetectionMenu(BaseMenu):
             elif choice == '4':
                 self._show_export_format()
             else:
-                ui_error("Opção inválida!")
+                error("Opção inválida!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
         time.sleep(2)
     
@@ -3457,7 +3468,7 @@ class GMDetectionMenu(BaseMenu):
                 keywords = [kw for kw in keywords if kw.enabled]
             
             if not keywords:
-                ui_warning("Nenhuma palavra-chave para exportar!")
+                warning("Nenhuma palavra-chave para exportar!")
                 return
             
             # Criar estrutura de export
@@ -3488,10 +3499,10 @@ class GMDetectionMenu(BaseMenu):
             with open(filename, 'w', encoding='utf-8') as f:
                 json.dump(export_data, f, indent=2, ensure_ascii=False)
             
-            ui_success(f"✅ {len(keywords)} palavras-chave exportadas para: {filename}")
+            success(f"✅ {len(keywords)} palavras-chave exportadas para: {filename}")
             
         except Exception as e:
-            ui_error(f"Erro ao exportar: {e}")
+            error(f"Erro ao exportar: {e}")
     
     def _import_keywords(self, keyword_manager):
         """Importa palavras-chave de arquivo."""
@@ -3502,11 +3513,11 @@ class GMDetectionMenu(BaseMenu):
             filename = safe_input("Nome do arquivo para importar (ex: keywords_export.json): ").strip()
             
             if not filename:
-                ui_warning("Nome do arquivo não pode estar vazio!")
+                warning("Nome do arquivo não pode estar vazio!")
                 return
             
             if not os.path.exists(filename):
-                ui_error(f"Arquivo '{filename}' não encontrado!")
+                error(f"Arquivo '{filename}' não encontrado!")
                 return
             
             with open(filename, 'r', encoding='utf-8') as f:
@@ -3514,15 +3525,15 @@ class GMDetectionMenu(BaseMenu):
             
             imported_keywords = import_data.get('keywords', [])
             if not imported_keywords:
-                ui_warning("Nenhuma palavra-chave encontrada no arquivo!")
+                warning("Nenhuma palavra-chave encontrada no arquivo!")
                 return
             
-            ui_info(f"📋 Encontradas {len(imported_keywords)} palavras-chave no arquivo")
-            ui_info(f"📅 Exportado em: {import_data.get('exported_at', 'N/A')}")
+            info(f"📋 Encontradas {len(imported_keywords)} palavras-chave no arquivo")
+            info(f"📅 Exportado em: {import_data.get('exported_at', 'N/A')}")
             
             confirm = safe_input("Confirma importação? (s/n): ")
             if confirm.lower() != 's':
-                ui_info("Importação cancelada")
+                info("Importação cancelada")
                 return
             
             imported_count = 0
@@ -3551,20 +3562,20 @@ class GMDetectionMenu(BaseMenu):
             
             if imported_count > 0:
                 keyword_manager.save_keywords()
-                ui_success(f"✅ {imported_count} palavras-chave importadas!")
+                success(f"✅ {imported_count} palavras-chave importadas!")
             
             if skipped_count > 0:
-                ui_warning(f"⚠️ {skipped_count} palavras-chave ignoradas (duplicadas ou erro)")
+                warning(f"⚠️ {skipped_count} palavras-chave ignoradas (duplicadas ou erro)")
                 
         except Exception as e:
-            ui_error(f"Erro ao importar: {e}")
+            error(f"Erro ao importar: {e}")
     
     def _show_export_format(self):
         """Mostra formato de exemplo para import/export."""
         clear_screen()
         show_header("📋 Formato de Arquivo de Import/Export")
         
-        ui_info("📝 Exemplo de estrutura JSON para importação:")
+        info("📝 Exemplo de estrutura JSON para importação:")
         
         example = '''{
   "exported_at": "2024-01-01T12:00:00",
@@ -3596,19 +3607,19 @@ class GMDetectionMenu(BaseMenu):
         
         info(example)
         
-        ui_info("\n💡 Campos obrigatórios:")
+        info("\n💡 Campos obrigatórios:")
         info("   • keyword: A palavra-chave")
         info("   • category: Categoria (admin, commands, etc.)")
         info("   • confidence: Confiança de 0.0 a 1.0")
         
-        ui_info("\n🔧 Campos opcionais:")
+        info("\n🔧 Campos opcionais:")
         info("   • enabled: true/false (padrão: true)")
         info("   • case_sensitive: true/false (padrão: false)")
         info("   • match_whole_word: true/false (padrão: true)")
         info("   • description: Descrição da palavra")
         info("   • trigger_count: Número de usos (padrão: 0)")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _reset_keywords(self, keyword_manager):
@@ -3619,30 +3630,30 @@ class GMDetectionMenu(BaseMenu):
         try:
             current_stats = keyword_manager.get_statistics()
             
-            ui_warning("⚠️ ATENÇÃO: Esta ação irá:")
+            warning("⚠️ ATENÇÃO: Esta ação irá:")
             info("   • Remover TODAS as palavras-chave customizadas")
             info("   • Restaurar apenas as palavras-chave padrão do sistema")
             info("   • Perder todas as estatísticas de uso")
             info("   • Resetar todas as configurações personalizadas")
             
-            ui_info(f"\n📊 Estado atual:")
+            info(f"\n📊 Estado atual:")
             info(f"   • Total de palavras-chave: {current_stats['total_keywords']}")
             info(f"   • Palavras ativas: {current_stats['enabled_keywords']}")
             
-            ui_error("\n🚨 ESTA AÇÃO NÃO PODE SER DESFEITA!")
+            error("\n🚨 ESTA AÇÃO NÃO PODE SER DESFEITA!")
             
             confirm1 = safe_input("\nTem certeza que deseja resetar? (s/n): ")
             if confirm1.lower() != 's':
-                ui_info("Operação cancelada")
+                info("Operação cancelada")
                 return
             
             confirm2 = safe_input("Digite 'RESETAR' para confirmar: ")
             if confirm2.upper() != 'RESETAR':
-                ui_info("Operação cancelada - confirmação incorreta")
+                info("Operação cancelada - confirmação incorreta")
                 return
             
             # Fazer backup antes de resetar
-            ui_info("📦 Criando backup automático...")
+            info("📦 Criando backup automático...")
             try:
                 import json
                 import datetime
@@ -3672,38 +3683,38 @@ class GMDetectionMenu(BaseMenu):
                 with open(backup_filename, 'w', encoding='utf-8') as f:
                     json.dump(backup_data, f, indent=2, ensure_ascii=False)
                 
-                ui_success(f"✅ Backup salvo em: {backup_filename}")
+                success(f"✅ Backup salvo em: {backup_filename}")
                 
             except Exception as backup_error:
-                ui_warning(f"⚠️ Erro no backup: {backup_error}")
+                warning(f"⚠️ Erro no backup: {backup_error}")
                 proceed = safe_input("Continuar mesmo sem backup? (s/n): ")
                 if proceed.lower() != 's':
-                    ui_info("Operação cancelada")
+                    info("Operação cancelada")
                     return
             
             # Executar reset
-            ui_info("🔄 Executando reset...")
+            info("🔄 Executando reset...")
             
             if keyword_manager.reset_to_defaults():
                 keyword_manager.save_keywords()
                 
                 new_stats = keyword_manager.get_statistics()
                 
-                ui_success("✅ Reset concluído com sucesso!")
-                ui_info(f"\n📊 Estado após reset:")
+                success("✅ Reset concluído com sucesso!")
+                info(f"\n📊 Estado após reset:")
                 info(f"   • Total de palavras-chave: {new_stats['total_keywords']}")
                 info(f"   • Palavras ativas: {new_stats['enabled_keywords']}")
                 
-                ui_info(f"\n💡 Para restaurar suas palavras customizadas:")
+                info(f"\n💡 Para restaurar suas palavras customizadas:")
                 info(f"   Use a opção 'Importar palavras-chave' com o arquivo: {backup_filename}")
                 
             else:
-                ui_error("❌ Erro ao executar reset!")
+                error("❌ Erro ao executar reset!")
                 
         except Exception as e:
-            ui_error(f"Erro: {e}")
+            error(f"Erro: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
         time.sleep(1)
     
     def _configure_gm_colors(self):
@@ -3722,7 +3733,7 @@ class GMDetectionMenu(BaseMenu):
                 clear_screen()
                 show_header("🎨 Configuração de Cores de GM")
                 
-                ui_info("📌 Cores atuais de detecção:")
+                info("📌 Cores atuais de detecção:")
                 if gm_colors:
                     for i, color in enumerate(gm_colors, 1):
                         info(f"   {i}. {color}")
@@ -3752,19 +3763,19 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '5':
                     self._import_color_profile(gm_colors, config, config_file)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro ao configurar cores: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"Erro ao configurar cores: {e}")
+            self.pause_for_user()
     
     def _add_gm_color(self, gm_colors, config, config_file):
         """Adiciona nova cor de GM."""
         clear_screen()
         show_header("➕ Adicionar Cor de GM")
         
-        ui_info("🎨 Formatos aceitos:")
+        info("🎨 Formatos aceitos:")
         info("   • Hexadecimal: #FF0000")
         info("   • RGB: 255,0,0")
         info("   • Nome: red, orange, yellow")
@@ -3786,25 +3797,25 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Cor {normalized_color} adicionada com sucesso!")
+                success(f"✅ Cor {normalized_color} adicionada com sucesso!")
             else:
-                ui_warning("⚠️ Esta cor já está na lista!")
+                warning("⚠️ Esta cor já está na lista!")
         else:
-            ui_error("❌ Formato de cor inválido!")
+            error("❌ Formato de cor inválido!")
         
         time.sleep(2)
     
     def _remove_gm_color(self, gm_colors, config, config_file):
         """Remove cor de GM."""
         if not gm_colors:
-            ui_warning("⚠️ Nenhuma cor para remover!")
+            warning("⚠️ Nenhuma cor para remover!")
             time.sleep(2)
             return
         
         clear_screen()
         show_header("➖ Remover Cor de GM")
         
-        ui_info("📌 Cores atuais:")
+        info("📌 Cores atuais:")
         for i, color in enumerate(gm_colors, 1):
             info(f"   {i}. {color}")
         
@@ -3823,11 +3834,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Cor {removed_color} removida!")
+                success(f"✅ Cor {removed_color} removida!")
             else:
-                ui_error("❌ Número inválido!")
+                error("❌ Número inválido!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -3847,10 +3858,10 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Cores resetadas para padrão!")
-            ui_info("Cores padrão: Vermelho, Laranja, Amarelo, Verde, Magenta")
+            success("✅ Cores resetadas para padrão!")
+            info("Cores padrão: Vermelho, Laranja, Amarelo, Verde, Magenta")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
@@ -3860,12 +3871,12 @@ class GMDetectionMenu(BaseMenu):
         show_header("🧪 Teste de Detecção de Cores")
         
         if not gm_colors:
-            ui_warning("⚠️ Nenhuma cor configurada para testar!")
+            warning("⚠️ Nenhuma cor configurada para testar!")
             time.sleep(2)
             return
         
-        ui_info("📸 Capturando tela em 3 segundos...")
-        ui_info("🎮 Posicione a janela do jogo!")
+        info("📸 Capturando tela em 3 segundos...")
+        info("🎮 Posicione a janela do jogo!")
         
         time.sleep(3)
         
@@ -3878,13 +3889,13 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is None:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 return
             
             # Analisar cores
             color_service = BasicColorAnalysisService()
             
-            ui_info("\n🔍 Procurando cores de GM...")
+            info("\n🔍 Procurando cores de GM...")
             found_colors = []
             
             for gm_color in gm_colors:
@@ -3904,19 +3915,19 @@ class GMDetectionMenu(BaseMenu):
             
             # Mostrar resultados
             if found_colors:
-                ui_success("\n✅ Cores de GM detectadas:")
+                success("\n✅ Cores de GM detectadas:")
                 for found in found_colors:
                     info(f"\n   🎨 Cor: {found['color']}")
                     info(f"   📍 Encontrada em {found['regions']} locais")
                     for i, region in enumerate(found['locations'], 1):
                         info(f"      {i}. Posição: ({region.x}, {region.y}) - Tamanho: {region.width}x{region.height}")
             else:
-                ui_warning("\n⚠️ Nenhuma cor de GM detectada na tela atual")
+                warning("\n⚠️ Nenhuma cor de GM detectada na tela atual")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _import_color_profile(self, gm_colors, config, config_file):
         """Importa perfil de cores predefinido."""
@@ -3942,7 +3953,7 @@ class GMDetectionMenu(BaseMenu):
             }
         }
         
-        ui_info("📋 Perfis disponíveis:")
+        info("📋 Perfis disponíveis:")
         for key, profile in profiles.items():
             info(f"{key}. {profile['name']} - {len(profile['colors'])} cores")
         info("0. Cancelar")
@@ -3966,12 +3977,12 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Perfil '{selected['name']}' importado com sucesso!")
-                ui_info(f"📌 {len(selected['colors'])} cores adicionadas")
+                success(f"✅ Perfil '{selected['name']}' importado com sucesso!")
+                info(f"📌 {len(selected['colors'])} cores adicionadas")
             else:
-                ui_info("Importação cancelada")
+                info("Importação cancelada")
         else:
-            ui_error("❌ Opção inválida!")
+            error("❌ Opção inválida!")
         
         time.sleep(2)
     
@@ -4043,12 +4054,12 @@ class GMDetectionMenu(BaseMenu):
             clear_screen()
             show_header("🎯 Configuração de Tolerância de Cor")
             
-            ui_info("📊 Sobre tolerância de cor:")
+            info("📊 Sobre tolerância de cor:")
             info("   • Valor baixo (5-15): Detecção mais precisa, menos falsos positivos")
             info("   • Valor médio (20-30): Balanceado (recomendado)")
             info("   • Valor alto (35-50): Detecção mais ampla, mais falsos positivos")
             
-            ui_info(f"\n📌 Tolerância atual: {current_tolerance}")
+            info(f"\n📌 Tolerância atual: {current_tolerance}")
             
             info("\n🛠️ Opções:")
             info("1. Definir nova tolerância")
@@ -4066,14 +4077,14 @@ class GMDetectionMenu(BaseMenu):
                         config['visual']['color_tolerance'] = tolerance
                         with open(config_file, 'w', encoding='utf-8') as f:
                             json.dump(config, f, indent=4, ensure_ascii=False)
-                        ui_success(f"✅ Tolerância alterada para: {tolerance}")
+                        success(f"✅ Tolerância alterada para: {tolerance}")
                     else:
-                        ui_error("❌ Valor deve estar entre 5 e 50!")
+                        error("❌ Valor deve estar entre 5 e 50!")
                 except ValueError:
-                    ui_error("❌ Digite um número válido!")
+                    error("❌ Digite um número válido!")
                     
             elif choice == '2':
-                ui_info("\n📋 Perfis de tolerância:")
+                info("\n📋 Perfis de tolerância:")
                 info("1. Preciso (10) - Menos detecções, mais precisão")
                 info("2. Balanceado (20) - Recomendado")
                 info("3. Sensível (30) - Mais detecções")
@@ -4086,22 +4097,22 @@ class GMDetectionMenu(BaseMenu):
                     config['visual']['color_tolerance'] = tolerance_map[profile]
                     with open(config_file, 'w', encoding='utf-8') as f:
                         json.dump(config, f, indent=4, ensure_ascii=False)
-                    ui_success(f"✅ Tolerância alterada para: {tolerance_map[profile]}")
+                    success(f"✅ Tolerância alterada para: {tolerance_map[profile]}")
                 else:
-                    ui_error("❌ Perfil inválido!")
+                    error("❌ Perfil inválido!")
                     
             elif choice == '3':
                 self._test_color_tolerance(current_tolerance)
                 
         except Exception as e:
-            ui_error(f"Erro ao configurar tolerância: {e}")
+            error(f"Erro ao configurar tolerância: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_color_tolerance(self, tolerance):
         """Testa tolerância de cor atual."""
-        ui_info(f"\n🧪 Testando tolerância: {tolerance}")
-        ui_info("📸 Capturando tela em 3 segundos...")
+        info(f"\n🧪 Testando tolerância: {tolerance}")
+        info("📸 Capturando tela em 3 segundos...")
         
         time.sleep(3)
         
@@ -4121,17 +4132,17 @@ class GMDetectionMenu(BaseMenu):
                     screen_image, test_color, tolerance=tolerance
                 ))
                 
-                ui_info(f"\n📊 Resultado com tolerância {tolerance}:")
+                info(f"\n📊 Resultado com tolerância {tolerance}:")
                 info(f"   • Regiões detectadas: {len(regions)}")
                 
                 if regions:
                     info(f"   • Primeira região: ({regions[0].x}, {regions[0].y})")
                     info(f"   • Tamanho: {regions[0].width}x{regions[0].height}")
                 
-                ui_info("\n💡 Dica: Ajuste a tolerância baseado no resultado")
+                info("\n💡 Dica: Ajuste a tolerância baseado no resultado")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
     
     def _configure_behavior_thresholds(self):
         """Configura thresholds do detector comportamental."""
@@ -4150,7 +4161,7 @@ class GMDetectionMenu(BaseMenu):
                 show_header("⚡ Configuração de Thresholds Comportamentais")
                 
                 # Mostrar configurações atuais
-                ui_info("📊 Thresholds atuais:")
+                info("📊 Thresholds atuais:")
                 info(f"   • Velocidade de teleporte: {behavior_config.get('speed_threshold', 10)} sqm/s")
                 info(f"   • Threshold de seguimento: {behavior_config.get('following_threshold', 30)} segundos")
                 info(f"   • Distância suspeita: {behavior_config.get('suspicious_distance', 100)} pixels")
@@ -4186,12 +4197,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '7':
                     self._reset_behavior_thresholds(behavior_config, config, config_file)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro ao configurar thresholds: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"Erro ao configurar thresholds: {e}")
+            self.pause_for_user()
     
     def _configure_speed_threshold(self, behavior_config, config, config_file):
         """Configura threshold de velocidade de teleporte."""
@@ -4200,12 +4211,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = behavior_config.get('speed_threshold', 10)
         
-        ui_info("📊 Sobre velocidade de teleporte:")
+        info("📊 Sobre velocidade de teleporte:")
         info("   • Valor baixo (5-8): Detecta teleportes curtos")
         info("   • Valor médio (10-15): Balanceado (recomendado)")
         info("   • Valor alto (20+): Apenas teleportes muito óbvios")
         
-        ui_info(f"\n📌 Velocidade atual: {current} sqm/s")
+        info(f"\n📌 Velocidade atual: {current} sqm/s")
         
         new_speed = safe_input("\nNova velocidade de teleporte (5-50 sqm/s, 0 para cancelar): ")
         
@@ -4221,11 +4232,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Velocidade de teleporte alterada para: {speed} sqm/s")
+                success(f"✅ Velocidade de teleporte alterada para: {speed} sqm/s")
             else:
-                ui_error("❌ Valor deve estar entre 5 e 50!")
+                error("❌ Valor deve estar entre 5 e 50!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4236,12 +4247,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = behavior_config.get('following_threshold', 30)
         
-        ui_info("📊 Sobre detecção de seguimento:")
+        info("📊 Sobre detecção de seguimento:")
         info("   • Valor baixo (10-20s): Mais sensível a seguimento")
         info("   • Valor médio (30-45s): Balanceado")
         info("   • Valor alto (60s+): Apenas seguimento óbvio")
         
-        ui_info(f"\n📌 Threshold atual: {current} segundos")
+        info(f"\n📌 Threshold atual: {current} segundos")
         
         new_threshold = safe_input("\nNovo threshold de seguimento (10-120 segundos, 0 para cancelar): ")
         
@@ -4257,11 +4268,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Threshold de seguimento alterado para: {threshold} segundos")
+                success(f"✅ Threshold de seguimento alterado para: {threshold} segundos")
             else:
-                ui_error("❌ Valor deve estar entre 10 e 120!")
+                error("❌ Valor deve estar entre 10 e 120!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4272,12 +4283,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = behavior_config.get('suspicious_distance', 100)
         
-        ui_info("📊 Sobre distância suspeita:")
+        info("📊 Sobre distância suspeita:")
         info("   • Valor baixo (50-80px): Detecta aproximações próximas")
         info("   • Valor médio (100-150px): Balanceado")
         info("   • Valor alto (200px+): Apenas aproximações muito próximas")
         
-        ui_info(f"\n📌 Distância atual: {current} pixels")
+        info(f"\n📌 Distância atual: {current} pixels")
         
         new_distance = safe_input("\nNova distância suspeita (50-500 pixels, 0 para cancelar): ")
         
@@ -4293,11 +4304,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Distância suspeita alterada para: {distance} pixels")
+                success(f"✅ Distância suspeita alterada para: {distance} pixels")
             else:
-                ui_error("❌ Valor deve estar entre 50 e 500!")
+                error("❌ Valor deve estar entre 50 e 500!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4308,12 +4319,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = behavior_config.get('invisible_time_threshold', 5)
         
-        ui_info("📊 Sobre detecção de invisibilidade:")
+        info("📊 Sobre detecção de invisibilidade:")
         info("   • Valor baixo (3-5s): Detecta rapidamente")
         info("   • Valor médio (7-10s): Balanceado")
         info("   • Valor alto (15s+): Apenas invisibilidade prolongada")
         
-        ui_info(f"\n📌 Tempo atual: {current} segundos")
+        info(f"\n📌 Tempo atual: {current} segundos")
         
         new_time = safe_input("\nNovo tempo para invisibilidade (3-30 segundos, 0 para cancelar): ")
         
@@ -4329,11 +4340,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Tempo de invisibilidade alterado para: {time_val} segundos")
+                success(f"✅ Tempo de invisibilidade alterado para: {time_val} segundos")
             else:
-                ui_error("❌ Valor deve estar entre 3 e 30!")
+                error("❌ Valor deve estar entre 3 e 30!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4344,12 +4355,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = behavior_config.get('rapid_position_changes', 3)
         
-        ui_info("📊 Sobre mudanças rápidas:")
+        info("📊 Sobre mudanças rápidas:")
         info("   • Valor baixo (2-3): Detecta mudanças sutis")
         info("   • Valor médio (4-6): Balanceado")
         info("   • Valor alto (8+): Apenas mudanças muito rápidas")
         
-        ui_info(f"\n📌 Mudanças por segundo atual: {current}")
+        info(f"\n📌 Mudanças por segundo atual: {current}")
         
         new_changes = safe_input("\nNovas mudanças por segundo (2-15, 0 para cancelar): ")
         
@@ -4365,11 +4376,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Mudanças rápidas alteradas para: {changes} por segundo")
+                success(f"✅ Mudanças rápidas alteradas para: {changes} por segundo")
             else:
-                ui_error("❌ Valor deve estar entre 2 e 15!")
+                error("❌ Valor deve estar entre 2 e 15!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4425,7 +4436,7 @@ class GMDetectionMenu(BaseMenu):
             }
         }
         
-        ui_info("📋 Perfis disponíveis:")
+        info("📋 Perfis disponíveis:")
         for key, profile in profiles.items():
             info(f"{key}. {profile['name']} - {profile['description']}")
         info("0. Cancelar")
@@ -4447,12 +4458,12 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Perfil '{selected['name']}' carregado com sucesso!")
-                ui_info(f"📌 {selected['description']}")
+                success(f"✅ Perfil '{selected['name']}' carregado com sucesso!")
+                info(f"📌 {selected['description']}")
             else:
-                ui_info("Operação cancelada")
+                info("Operação cancelada")
         else:
-            ui_error("❌ Opção inválida!")
+            error("❌ Opção inválida!")
         
         time.sleep(2)
     
@@ -4480,9 +4491,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Thresholds resetados para valores padrão!")
+            success("✅ Thresholds resetados para valores padrão!")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
@@ -4511,7 +4522,7 @@ class GMDetectionMenu(BaseMenu):
                 clear_screen()
                 show_header("🎭 Definição de Padrões Comportamentais")
                 
-                ui_info("📊 Padrões configurados:")
+                info("📊 Padrões configurados:")
                 info(f"   • Padrões de teleporte: {len(patterns.get('teleport_patterns', []))}")
                 info(f"   • Padrões de movimento: {len(patterns.get('movement_patterns', []))}")
                 info(f"   • Padrões de interação: {len(patterns.get('interaction_patterns', []))}")
@@ -4546,12 +4557,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '7':
                     self._clear_all_patterns(patterns, config, config_file)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro ao configurar padrões: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"Erro ao configurar padrões: {e}")
+            self.pause_for_user()
     
     def _configure_teleport_patterns(self, patterns, config, config_file):
         """Configura padrões de teleporte."""
@@ -4560,7 +4571,7 @@ class GMDetectionMenu(BaseMenu):
         
         teleport_patterns = patterns.get('teleport_patterns', [])
         
-        ui_info("📋 Padrões de teleporte atuais:")
+        info("📋 Padrões de teleporte atuais:")
         if teleport_patterns:
             for i, pattern in enumerate(teleport_patterns, 1):
                 info(f"   {i}. {pattern.get('name', 'Sem nome')}")
@@ -4613,10 +4624,10 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success(f"✅ Padrão '{name}' adicionado!")
+            success(f"✅ Padrão '{name}' adicionado!")
             
         except ValueError:
-            ui_error("❌ Valores inválidos!")
+            error("❌ Valores inválidos!")
         
         time.sleep(2)
     
@@ -4656,7 +4667,7 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success(f"✅ {len(common_patterns)} padrões comuns adicionados!")
+            success(f"✅ {len(common_patterns)} padrões comuns adicionados!")
         
         time.sleep(2)
     
@@ -4665,7 +4676,7 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🏃 Padrões de Movimento")
         
-        ui_info("💡 Padrões de movimento detectam:")
+        info("💡 Padrões de movimento detectam:")
         info("   • Velocidade constante anormal")
         info("   • Movimentos através de paredes")
         info("   • Padrões de movimento não-humanos")
@@ -4707,18 +4718,18 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Padrões de movimento padrão adicionados!")
+            success("✅ Padrões de movimento padrão adicionados!")
         
-        ui_info(f"\n📊 {len(movement_patterns)} padrões de movimento configurados")
+        info(f"\n📊 {len(movement_patterns)} padrões de movimento configurados")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_interaction_patterns(self, patterns, config, config_file):
         """Configura padrões de interação."""
         clear_screen()
         show_header("🤝 Padrões de Interação")
         
-        ui_info("💡 Padrões de interação detectam:")
+        info("💡 Padrões de interação detectam:")
         info("   • Seguimento persistente de jogadores")
         info("   • Aparição próxima a jogadores específicos")
         info("   • Interações com objetos invisíveis")
@@ -4761,18 +4772,18 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Padrões de interação padrão adicionados!")
+            success("✅ Padrões de interação padrão adicionados!")
         
-        ui_info(f"\n📊 {len(interaction_patterns)} padrões de interação configurados")
+        info(f"\n📊 {len(interaction_patterns)} padrões de interação configurados")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_visibility_patterns(self, patterns, config, config_file):
         """Configura padrões de visibilidade."""
         clear_screen()
         show_header("👻 Padrões de Visibilidade")
         
-        ui_info("💡 Padrões de visibilidade detectam:")
+        info("💡 Padrões de visibilidade detectam:")
         info("   • Aparição/desaparição instantânea")
         info("   • Invisibilidade prolongada")
         info("   • Mudanças súbitas de transparência")
@@ -4813,11 +4824,11 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Padrões de visibilidade padrão adicionados!")
+            success("✅ Padrões de visibilidade padrão adicionados!")
         
-        ui_info(f"\n📊 {len(visibility_patterns)} padrões de visibilidade configurados")
+        info(f"\n📊 {len(visibility_patterns)} padrões de visibilidade configurados")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_all_patterns(self, patterns):
         """Mostra todos os padrões configurados."""
@@ -4826,7 +4837,7 @@ class GMDetectionMenu(BaseMenu):
         
         for category, pattern_list in patterns.items():
             category_name = category.replace('_', ' ').title()
-            ui_info(f"\n{category_name}:")
+            info(f"\n{category_name}:")
             
             if pattern_list:
                 for i, pattern in enumerate(pattern_list, 1):
@@ -4837,14 +4848,14 @@ class GMDetectionMenu(BaseMenu):
             else:
                 info("   Nenhum padrão configurado")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _import_predefined_patterns(self, patterns, config, config_file):
         """Importa padrões predefinidos."""
         clear_screen()
         show_header("📥 Importar Padrões Predefinidos")
         
-        ui_warning("⚠️ Isso substituirá todos os padrões atuais!")
+        warning("⚠️ Isso substituirá todos os padrões atuais!")
         confirm = safe_input("Continuar? (s/n): ")
         
         if confirm.lower() == 's':
@@ -4856,9 +4867,9 @@ class GMDetectionMenu(BaseMenu):
             self._configure_interaction_patterns(patterns, config, config_file)
             self._configure_visibility_patterns(patterns, config, config_file)
             
-            ui_success("✅ Padrões predefinidos importados com sucesso!")
+            success("✅ Padrões predefinidos importados com sucesso!")
         else:
-            ui_info("Importação cancelada")
+            info("Importação cancelada")
         
         time.sleep(2)
     
@@ -4873,23 +4884,23 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Todos os padrões foram limpos!")
+            success("✅ Todos os padrões foram limpos!")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
     def _remove_pattern(self, pattern_list, pattern_type):
         """Remove um padrão específico."""
         if not pattern_list:
-            ui_warning(f"⚠️ Nenhum padrão de {pattern_type} para remover!")
+            warning(f"⚠️ Nenhum padrão de {pattern_type} para remover!")
             time.sleep(2)
             return
         
         clear_screen()
         show_header(f"➖ Remover Padrão de {pattern_type.title()}")
         
-        ui_info("📋 Padrões atuais:")
+        info("📋 Padrões atuais:")
         for i, pattern in enumerate(pattern_list, 1):
             info(f"   {i}. {pattern.get('name', 'Sem nome')}")
         
@@ -4902,11 +4913,11 @@ class GMDetectionMenu(BaseMenu):
             index = int(choice) - 1
             if 0 <= index < len(pattern_list):
                 removed = pattern_list.pop(index)
-                ui_success(f"✅ Padrão '{removed.get('name', 'Sem nome')}' removido!")
+                success(f"✅ Padrão '{removed.get('name', 'Sem nome')}' removido!")
             else:
-                ui_error("❌ Número inválido!")
+                error("❌ Número inválido!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -4935,7 +4946,7 @@ class GMDetectionMenu(BaseMenu):
                 clear_screen()
                 show_header("🎯 Configuração de Templates de Itens")
                 
-                ui_info("📊 Templates configurados:")
+                info("📊 Templates configurados:")
                 info(f"   • Itens de verificação: {len(templates.get('verification_items', []))}")
                 info(f"   • Marcadores GM: {len(templates.get('gm_markers', []))}")
                 info(f"   • Ícones de aviso: {len(templates.get('warning_icons', []))}")
@@ -4973,12 +4984,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '8':
                     self._clear_all_item_templates(templates, config, config_file)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro ao configurar templates: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"Erro ao configurar templates: {e}")
+            self.pause_for_user()
     
     def _configure_verification_items(self, templates, config, config_file):
         """Configura templates de itens de verificação."""
@@ -4987,7 +4998,7 @@ class GMDetectionMenu(BaseMenu):
         
         verification_items = templates.get('verification_items', [])
         
-        ui_info("💡 Itens de verificação são:")
+        info("💡 Itens de verificação são:")
         info("   • Setas vermelhas de GM")
         info("   • Itens especiais summonados")
         info("   • Marcadores de teste")
@@ -5026,9 +5037,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Templates padrão de verificação adicionados!")
+            success("✅ Templates padrão de verificação adicionados!")
         
-        ui_info(f"\n📊 {len(verification_items)} templates de verificação configurados")
+        info(f"\n📊 {len(verification_items)} templates de verificação configurados")
         
         # Mostrar lista atual
         for i, item in enumerate(verification_items, 1):
@@ -5037,7 +5048,7 @@ class GMDetectionMenu(BaseMenu):
             info(f"      Arquivo: {item.get('template_file', 'N/A')}")
             info(f"      Threshold: {item.get('threshold', 0.8)}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_gm_markers(self, templates, config, config_file):
         """Configura templates de marcadores GM."""
@@ -5046,7 +5057,7 @@ class GMDetectionMenu(BaseMenu):
         
         gm_markers = templates.get('gm_markers', [])
         
-        ui_info("💡 Marcadores GM são:")
+        info("💡 Marcadores GM são:")
         info("   • Círculos vermelhos")
         info("   • Indicadores de posição")
         info("   • Marcas de GM invisível")
@@ -5087,9 +5098,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Templates padrão de marcadores GM adicionados!")
+            success("✅ Templates padrão de marcadores GM adicionados!")
         
-        ui_info(f"\n📊 {len(gm_markers)} marcadores GM configurados")
+        info(f"\n📊 {len(gm_markers)} marcadores GM configurados")
         
         # Mostrar lista atual
         for i, marker in enumerate(gm_markers, 1):
@@ -5101,7 +5112,7 @@ class GMDetectionMenu(BaseMenu):
             else:
                 info(f"      Arquivo: {marker.get('template_file', 'N/A')}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_warning_icons(self, templates, config, config_file):
         """Configura templates de ícones de aviso."""
@@ -5110,7 +5121,7 @@ class GMDetectionMenu(BaseMenu):
         
         warning_icons = templates.get('warning_icons', [])
         
-        ui_info("💡 Ícones de aviso são:")
+        info("💡 Ícones de aviso são:")
         info("   • Alertas visuais")
         info("   • Símbolos de perigo")
         info("   • Notificações especiais")
@@ -5152,9 +5163,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Templates padrão de ícones de aviso adicionados!")
+            success("✅ Templates padrão de ícones de aviso adicionados!")
         
-        ui_info(f"\n📊 {len(warning_icons)} ícones de aviso configurados")
+        info(f"\n📊 {len(warning_icons)} ícones de aviso configurados")
         
         # Mostrar lista atual
         for i, icon in enumerate(warning_icons, 1):
@@ -5164,7 +5175,7 @@ class GMDetectionMenu(BaseMenu):
             info(f"      Arquivo: {icon.get('template_file', 'N/A')}")
             info(f"      Prioridade: {icon.get('priority', 'normal')}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _configure_special_effects(self, templates, config, config_file):
         """Configura templates de efeitos especiais."""
@@ -5173,7 +5184,7 @@ class GMDetectionMenu(BaseMenu):
         
         special_effects = templates.get('special_effects', [])
         
-        ui_info("💡 Efeitos especiais são:")
+        info("💡 Efeitos especiais são:")
         info("   • Auras de GM")
         info("   • Partículas especiais")
         info("   • Luzes e brilhos")
@@ -5216,9 +5227,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Templates padrão de efeitos especiais adicionados!")
+            success("✅ Templates padrão de efeitos especiais adicionados!")
         
-        ui_info(f"\n📊 {len(special_effects)} efeitos especiais configurados")
+        info(f"\n📊 {len(special_effects)} efeitos especiais configurados")
         
         # Mostrar lista atual
         for i, effect in enumerate(special_effects, 1):
@@ -5231,7 +5242,7 @@ class GMDetectionMenu(BaseMenu):
             else:
                 info(f"      Arquivo: {effect.get('template_file', 'N/A')}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_all_item_templates(self, templates):
         """Mostra todos os templates de itens configurados."""
@@ -5248,7 +5259,7 @@ class GMDetectionMenu(BaseMenu):
         for category, template_list in templates.items():
             if category in categories:
                 category_name = categories[category]
-                ui_info(f"\n{category_name}:")
+                info(f"\n{category_name}:")
                 
                 if template_list:
                     for i, template in enumerate(template_list, 1):
@@ -5263,14 +5274,14 @@ class GMDetectionMenu(BaseMenu):
                 else:
                     info("   Nenhum template configurado")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _import_predefined_item_templates(self, templates, config, config_file):
         """Importa templates predefinidos de itens."""
         clear_screen()
         show_header("📥 Importar Templates Predefinidos")
         
-        ui_warning("⚠️ Isso substituirá todos os templates atuais!")
+        warning("⚠️ Isso substituirá todos os templates atuais!")
         confirm = safe_input("Continuar? (s/n): ")
         
         if confirm.lower() == 's':
@@ -5283,9 +5294,9 @@ class GMDetectionMenu(BaseMenu):
             self._configure_warning_icons(templates, config, config_file)
             self._configure_special_effects(templates, config, config_file)
             
-            ui_success("✅ Templates predefinidos importados com sucesso!")
+            success("✅ Templates predefinidos importados com sucesso!")
         else:
-            ui_info("Importação cancelada")
+            info("Importação cancelada")
         
         time.sleep(2)
     
@@ -5294,7 +5305,7 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("📸 Capturar Template da Tela")
         
-        ui_info("🎮 Instruções para captura:")
+        info("🎮 Instruções para captura:")
         info("   1. Posicione a janela do jogo")
         info("   2. Certifique-se que o item está visível")
         info("   3. A captura será feita em 5 segundos")
@@ -5302,7 +5313,7 @@ class GMDetectionMenu(BaseMenu):
         
         template_name = safe_input("\nNome do template: ")
         if not template_name:
-            ui_info("Captura cancelada")
+            info("Captura cancelada")
             return
         
         category_choice = safe_input("\nCategoria (1=Verificação, 2=Marcador, 3=Aviso, 4=Efeito): ")
@@ -5314,14 +5325,14 @@ class GMDetectionMenu(BaseMenu):
         }
         
         if category_choice not in category_map:
-            ui_error("Categoria inválida!")
+            error("Categoria inválida!")
             return
         
         category = category_map[category_choice]
         
-        ui_info("\n📸 Capturando tela em 5 segundos...")
+        info("\n📸 Capturando tela em 5 segundos...")
         for i in range(5, 0, -1):
-            ui_info(f"   {i}...")
+            info(f"   {i}...")
             time.sleep(1)
         
         try:
@@ -5359,15 +5370,15 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Template '{template_name}' capturado e salvo!")
-                ui_info(f"📁 Arquivo: {template_path}")
+                success(f"✅ Template '{template_name}' capturado e salvo!")
+                info(f"📁 Arquivo: {template_path}")
             else:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 
         except Exception as e:
-            ui_error(f"❌ Erro na captura: {e}")
+            error(f"❌ Erro na captura: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _clear_all_item_templates(self, templates, config, config_file):
         """Limpa todos os templates de itens."""
@@ -5380,9 +5391,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Todos os templates foram limpos!")
+            success("✅ Todos os templates foram limpos!")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
@@ -5403,7 +5414,7 @@ class GMDetectionMenu(BaseMenu):
                 show_header("🎛️ Ajuste de Sensibilidade")
                 
                 # Mostrar configurações atuais
-                ui_info("📊 Configurações atuais:")
+                info("📊 Configurações atuais:")
                 info(f"   • Threshold de detecção: {item_config.get('detection_threshold', 0.6)}")
                 info(f"   • Threshold de template: {item_config.get('template_threshold', 0.7)}")
                 info(f"   • Sensibilidade de cor: {item_config.get('color_sensitivity', 25)}")
@@ -5443,12 +5454,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '8':
                     self._reset_item_sensitivity(item_config, config, config_file)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"Erro ao ajustar sensibilidade: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"Erro ao ajustar sensibilidade: {e}")
+            self.pause_for_user()
     
     def _adjust_detection_threshold(self, item_config, config, config_file):
         """Ajusta threshold de detecção geral."""
@@ -5457,12 +5468,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = item_config.get('detection_threshold', 0.6)
         
-        ui_info("📊 Sobre threshold de detecção:")
+        info("📊 Sobre threshold de detecção:")
         info("   • Valor baixo (0.4-0.6): Mais detecções, mais falsos positivos")
         info("   • Valor médio (0.6-0.8): Balanceado (recomendado)")
         info("   • Valor alto (0.8-0.95): Menos detecções, mais precisão")
         
-        ui_info(f"\n📌 Threshold atual: {current}")
+        info(f"\n📌 Threshold atual: {current}")
         
         new_threshold = safe_input("\nNovo threshold (0.3-0.95, 0 para cancelar): ")
         
@@ -5478,11 +5489,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Threshold de detecção alterado para: {threshold}")
+                success(f"✅ Threshold de detecção alterado para: {threshold}")
             else:
-                ui_error("❌ Valor deve estar entre 0.3 e 0.95!")
+                error("❌ Valor deve estar entre 0.3 e 0.95!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -5493,12 +5504,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = item_config.get('template_threshold', 0.7)
         
-        ui_info("📊 Sobre threshold de template:")
+        info("📊 Sobre threshold de template:")
         info("   • Valor baixo (0.5-0.7): Matching mais flexível")
         info("   • Valor médio (0.7-0.8): Balanceado")
         info("   • Valor alto (0.8-0.95): Matching mais rígido")
         
-        ui_info(f"\n📌 Threshold atual: {current}")
+        info(f"\n📌 Threshold atual: {current}")
         
         new_threshold = safe_input("\nNovo threshold (0.5-0.95, 0 para cancelar): ")
         
@@ -5514,11 +5525,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Threshold de template alterado para: {threshold}")
+                success(f"✅ Threshold de template alterado para: {threshold}")
             else:
-                ui_error("❌ Valor deve estar entre 0.5 e 0.95!")
+                error("❌ Valor deve estar entre 0.5 e 0.95!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -5529,12 +5540,12 @@ class GMDetectionMenu(BaseMenu):
         
         current = item_config.get('color_sensitivity', 25)
         
-        ui_info("📊 Sobre sensibilidade de cor:")
+        info("📊 Sobre sensibilidade de cor:")
         info("   • Valor baixo (10-20): Cores mais específicas")
         info("   • Valor médio (25-35): Balanceado")
         info("   • Valor alto (40-60): Cores mais variadas")
         
-        ui_info(f"\n📌 Sensibilidade atual: {current}")
+        info(f"\n📌 Sensibilidade atual: {current}")
         
         new_sensitivity = safe_input("\nNova sensibilidade (10-60, 0 para cancelar): ")
         
@@ -5550,11 +5561,11 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Sensibilidade de cor alterada para: {sensitivity}")
+                success(f"✅ Sensibilidade de cor alterada para: {sensitivity}")
             else:
-                ui_error("❌ Valor deve estar entre 10 e 60!")
+                error("❌ Valor deve estar entre 10 e 60!")
         except ValueError:
-            ui_error("❌ Digite um número válido!")
+            error("❌ Digite um número válido!")
         
         time.sleep(2)
     
@@ -5566,11 +5577,11 @@ class GMDetectionMenu(BaseMenu):
         min_size = item_config.get('min_item_size', 10)
         max_size = item_config.get('max_item_size', 200)
         
-        ui_info("📊 Tamanhos atuais:")
+        info("📊 Tamanhos atuais:")
         info(f"   • Tamanho mínimo: {min_size} pixels")
         info(f"   • Tamanho máximo: {max_size} pixels")
         
-        ui_info("\n💡 Dica: Ajuste os tamanhos baseado nos itens do seu servidor")
+        info("\n💡 Dica: Ajuste os tamanhos baseado nos itens do seu servidor")
         
         info("\n🛠️ Opções:")
         info("1. Alterar tamanho mínimo")
@@ -5586,11 +5597,11 @@ class GMDetectionMenu(BaseMenu):
                 min_val = int(new_min)
                 if 5 <= min_val <= 100:
                     item_config['min_item_size'] = min_val
-                    ui_success(f"✅ Tamanho mínimo alterado para: {min_val}px")
+                    success(f"✅ Tamanho mínimo alterado para: {min_val}px")
                 else:
-                    ui_error("❌ Valor deve estar entre 5 e 100!")
+                    error("❌ Valor deve estar entre 5 e 100!")
             except ValueError:
-                ui_error("❌ Digite um número válido!")
+                error("❌ Digite um número válido!")
                 
         elif choice == '2':
             new_max = safe_input(f"\nNovo tamanho máximo (atual: {max_size}): ")
@@ -5598,14 +5609,14 @@ class GMDetectionMenu(BaseMenu):
                 max_val = int(new_max)
                 if 50 <= max_val <= 500:
                     item_config['max_item_size'] = max_val
-                    ui_success(f"✅ Tamanho máximo alterado para: {max_val}px")
+                    success(f"✅ Tamanho máximo alterado para: {max_val}px")
                 else:
-                    ui_error("❌ Valor deve estar entre 50 e 500!")
+                    error("❌ Valor deve estar entre 50 e 500!")
             except ValueError:
-                ui_error("❌ Digite um número válido!")
+                error("❌ Digite um número válido!")
                 
         elif choice == '3':
-            ui_info("\n📋 Presets disponíveis:")
+            info("\n📋 Presets disponíveis:")
             info("1. Tibia (min: 8, max: 100)")
             info("2. Servidor HD (min: 15, max: 250)")
             info("3. Servidor clássico (min: 5, max: 80)")
@@ -5622,7 +5633,7 @@ class GMDetectionMenu(BaseMenu):
                 min_val, max_val = presets[preset]
                 item_config['min_item_size'] = min_val
                 item_config['max_item_size'] = max_val
-                ui_success(f"✅ Preset aplicado: {min_val}-{max_val}px")
+                success(f"✅ Preset aplicado: {min_val}-{max_val}px")
         
         # Salvar alterações
         if choice in ['1', '2', '3']:
@@ -5641,7 +5652,7 @@ class GMDetectionMenu(BaseMenu):
         blur_filter = item_config.get('blur_filter', False)
         edge_detection = item_config.get('edge_detection', False)
         
-        ui_info("📊 Filtros atuais:")
+        info("📊 Filtros atuais:")
         info(f"   • Filtro de ruído: {'✅ Ativo' if noise_filter else '❌ Inativo'}")
         info(f"   • Filtro de blur: {'✅ Ativo' if blur_filter else '❌ Inativo'}")
         info(f"   • Detecção de bordas: {'✅ Ativo' if edge_detection else '❌ Inativo'}")
@@ -5658,23 +5669,23 @@ class GMDetectionMenu(BaseMenu):
         if choice == '1':
             item_config['noise_filter'] = not noise_filter
             status = "ativado" if not noise_filter else "desativado"
-            ui_success(f"✅ Filtro de ruído {status}")
+            success(f"✅ Filtro de ruído {status}")
             
         elif choice == '2':
             item_config['blur_filter'] = not blur_filter
             status = "ativado" if not blur_filter else "desativado"
-            ui_success(f"✅ Filtro de blur {status}")
+            success(f"✅ Filtro de blur {status}")
             
         elif choice == '3':
             item_config['edge_detection'] = not edge_detection
             status = "ativado" if not edge_detection else "desativado"
-            ui_success(f"✅ Detecção de bordas {status}")
+            success(f"✅ Detecção de bordas {status}")
             
         elif choice == '4':
             item_config['noise_filter'] = True
             item_config['blur_filter'] = False
             item_config['edge_detection'] = False
-            ui_success("✅ Filtros resetados para padrão")
+            success("✅ Filtros resetados para padrão")
         
         # Salvar alterações
         if choice in ['1', '2', '3', '4']:
@@ -5747,7 +5758,7 @@ class GMDetectionMenu(BaseMenu):
             }
         }
         
-        ui_info("📋 Perfis disponíveis:")
+        info("📋 Perfis disponíveis:")
         for key, profile in profiles.items():
             info(f"{key}. {profile['name']}")
             info(f"   {profile['description']}")
@@ -5770,12 +5781,12 @@ class GMDetectionMenu(BaseMenu):
                 with open(config_file, 'w', encoding='utf-8') as f:
                     json.dump(config, f, indent=4, ensure_ascii=False)
                 
-                ui_success(f"✅ Perfil '{selected['name']}' carregado!")
-                ui_info(f"📌 {selected['description']}")
+                success(f"✅ Perfil '{selected['name']}' carregado!")
+                info(f"📌 {selected['description']}")
             else:
-                ui_info("Operação cancelada")
+                info("Operação cancelada")
         else:
-            ui_error("❌ Opção inválida!")
+            error("❌ Opção inválida!")
         
         time.sleep(2)
     
@@ -5784,13 +5795,13 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🧪 Teste de Sensibilidade")
         
-        ui_info("📊 Testando configuração atual:")
+        info("📊 Testando configuração atual:")
         info(f"   • Detection threshold: {item_config.get('detection_threshold', 0.6)}")
         info(f"   • Template threshold: {item_config.get('template_threshold', 0.7)}")
         info(f"   • Color sensitivity: {item_config.get('color_sensitivity', 25)}")
         info(f"   • Item size: {item_config.get('min_item_size', 10)}-{item_config.get('max_item_size', 200)}px")
         
-        ui_info("\n📸 Capturando tela em 3 segundos...")
+        info("\n📸 Capturando tela em 3 segundos...")
         time.sleep(3)
         
         try:
@@ -5803,7 +5814,7 @@ class GMDetectionMenu(BaseMenu):
             screen_image = asyncio.run(screen_service.capture_full_screen())
             
             if screen_image is not None:
-                ui_info("\n🔍 Analisando imagem com configuração atual...")
+                info("\n🔍 Analisando imagem com configuração atual...")
                 
                 # Simular detecção baseada nos thresholds
                 detection_threshold = item_config.get('detection_threshold', 0.6)
@@ -5819,25 +5830,25 @@ class GMDetectionMenu(BaseMenu):
                     simulated_detections = 2
                     confidence_level = "Baixa sensibilidade"
                 
-                ui_info(f"\n📊 Resultados simulados:")
+                info(f"\n📊 Resultados simulados:")
                 info(f"   • Detecções encontradas: {simulated_detections}")
                 info(f"   • Nível de confiança: {confidence_level}")
                 info(f"   • Threshold usado: {detection_threshold}")
                 
                 if simulated_detections > 6:
-                    ui_warning("⚠️ Muitas detecções - considere aumentar threshold")
+                    warning("⚠️ Muitas detecções - considere aumentar threshold")
                 elif simulated_detections < 2:
-                    ui_warning("⚠️ Poucas detecções - considere diminuir threshold")
+                    warning("⚠️ Poucas detecções - considere diminuir threshold")
                 else:
-                    ui_success("✅ Configuração parece balanceada")
+                    success("✅ Configuração parece balanceada")
                     
             else:
-                ui_error("❌ Erro ao capturar tela!")
+                error("❌ Erro ao capturar tela!")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste: {e}")
+            error(f"❌ Erro no teste: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _reset_item_sensitivity(self, item_config, config, config_file):
         """Reseta sensibilidade para valores padrão."""
@@ -5870,9 +5881,9 @@ class GMDetectionMenu(BaseMenu):
             with open(config_file, 'w', encoding='utf-8') as f:
                 json.dump(config, f, indent=4, ensure_ascii=False)
             
-            ui_success("✅ Sensibilidade resetada para valores padrão!")
+            success("✅ Sensibilidade resetada para valores padrão!")
         else:
-            ui_info("Operação cancelada")
+            info("Operação cancelada")
         
         time.sleep(2)
     
@@ -5881,14 +5892,14 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🚀 Teste de Navegação Automática")
         
-        ui_warning("⚠️ Este teste irá mover o personagem automaticamente!")
-        ui_info("📍 O sistema irá detectar itens GM na tela e navegar até eles")
-        ui_info("🎮 Certifique-se de estar em um local seguro")
+        warning("⚠️ Este teste irá mover o personagem automaticamente!")
+        info("📍 O sistema irá detectar itens GM na tela e navegar até eles")
+        info("🎮 Certifique-se de estar em um local seguro")
         
-        confirm = safe_input("\nDeseja continuar com o teste de navegação? (s/n): ")
+        confirm = self.safe_input("\nDeseja continuar com o teste de navegação? (s/n): ")
         
         if confirm.lower() != 's':
-            ui_info("Teste cancelado pelo usuário")
+            info("Teste cancelado pelo usuário")
             return
         
         try:
@@ -5901,7 +5912,7 @@ class GMDetectionMenu(BaseMenu):
             from memory.memory_manager import get_memory_manager
             from movement.movement_utils_simple import SimpleMovementManager
             
-            ui_info("🔧 Inicializando sistema de movimento...")
+            info("🔧 Inicializando sistema de movimento...")
             
             # Criar memory manager
             memory_manager = get_memory_manager("PokeAlliance_dx.exe", simple=True)
@@ -5909,7 +5920,7 @@ class GMDetectionMenu(BaseMenu):
             # Criar movement manager  
             movement_manager = SimpleMovementManager(memory_manager)
             
-            ui_success("✅ Sistema de movimento criado")
+            success("✅ Sistema de movimento criado")
             
             # Criar handler com movimento integrado
             screen_service = BasicScreenCaptureService()
@@ -5929,14 +5940,14 @@ class GMDetectionMenu(BaseMenu):
                 config=config
             )
             
-            ui_success("✅ Handler de navegação criado")
+            success("✅ Handler de navegação criado")
             
             # Opções de teste
             while True:
                 clear_screen()
                 show_header("🚀 Teste de Navegação Automática")
                 
-                ui_info("🎯 Opções de teste:")
+                info("🎯 Opções de teste:")
                 info("1. 🖱️ Teste Clique Direto - Detectar e clicar no item (RECOMENDADO)")
                 info("2. 🎮 Teste Movimento WASD - Detectar e navegar com WASD")
                 info("3. 🔄 Monitoramento Contínuo - Detectar automaticamente")
@@ -5956,12 +5967,12 @@ class GMDetectionMenu(BaseMenu):
                 elif choice == '4':
                     self._show_navigation_stats(handler)
                 else:
-                    ui_error("Opção inválida!")
+                    error("Opção inválida!")
                     time.sleep(1)
                     
         except Exception as e:
-            ui_error(f"❌ Erro ao configurar teste de navegação: {e}")
-            safe_input("\nPressione Enter para continuar...")
+            error(f"❌ Erro ao configurar teste de navegação: {e}")
+            self.pause_for_user()
     
     
     def _test_click_navigation(self, handler):
@@ -5969,9 +5980,9 @@ class GMDetectionMenu(BaseMenu):
         clear_screen()
         show_header("🖱️ Teste de Navegação por Clique")
         
-        ui_info("🎯 Este teste detecta itens GM e clica diretamente no SQM")
-        ui_info("✅ Método RECOMENDADO - mais preciso e rápido")
-        ui_info("🖱️ Converte coordenadas SQM → pixels da tela automaticamente")
+        info("🎯 Este teste detecta itens GM e clica diretamente no SQM")
+        info("✅ Método RECOMENDADO - mais preciso e rápido")
+        info("🖱️ Converte coordenadas SQM → pixels da tela automaticamente")
         
         confirm = safe_input("\nExecutar teste de clique? (s/n): ")
         
@@ -5979,15 +5990,15 @@ class GMDetectionMenu(BaseMenu):
             return
         
         try:
-            ui_info("🔍 Procurando itens GM na tela...")
+            info("🔍 Procurando itens GM na tela...")
             
             # Usar o método rápido de navegação que já implementa clique
             success = handler.quick_navigation_test()
             
             if success:
-                ui_success("🎉 Teste de clique iniciado!")
-                ui_info("🖱️ O sistema deve ter clicado no SQM detectado")
-                ui_info("👀 Observe se o personagem se moveu para o local correto")
+                success("🎉 Teste de clique iniciado!")
+                info("🖱️ O sistema deve ter clicado no SQM detectado")
+                info("👀 Observe se o personagem se moveu para o local correto")
                 
                 # Aguardar um pouco e mostrar feedback
                 time.sleep(3)
@@ -5995,40 +6006,40 @@ class GMDetectionMenu(BaseMenu):
                 # Verificar se a navegação foi bem-sucedida
                 if handler.verification_active:
                     pos = handler.verification_position
-                    ui_info("🔄 Clique executado...")
-                    ui_info(f"📍 Posição clicada: ({pos['x']}, {pos['y']})")
+                    info("🔄 Clique executado...")
+                    info(f"📍 Posição clicada: ({pos['x']}, {pos['y']})")
                 else:
-                    ui_success("✅ Clique concluído!")
+                    success("✅ Clique concluído!")
                 
-                ui_info("\n💡 VANTAGENS DO CLIQUE:")
+                info("\n💡 VANTAGENS DO CLIQUE:")
                 info("   • Movimento instantâneo e direto")
                 info("   • Não depende de WASD ou pathfinding")
                 info("   • Funciona mesmo com obstáculos")
                 info("   • Mais realista para jogadores")
                 
             else:
-                ui_warning("⚠️ Nenhum item GM detectado ou erro no clique")
-                ui_info("💡 Certifique-se de que há itens GM visíveis na tela")
-                ui_info("🔧 Sistema usa coordenadas calibradas: (728, 350)")
+                warning("⚠️ Nenhum item GM detectado ou erro no clique")
+                info("💡 Certifique-se de que há itens GM visíveis na tela")
+                info("🔧 Sistema usa coordenadas calibradas: (728, 350)")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste de clique: {e}")
+            error(f"❌ Erro no teste de clique: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_wasd_navigation(self, handler, movement_manager):
         """Teste de navegação com movimento WASD"""
         clear_screen()
         show_header("🎮 Teste de Navegação WASD")
         
-        ui_warning("⚠️ Este teste usa movimento WASD tradicional")
-        ui_info("🎮 Método alternativo - pode ser menos eficiente")
-        ui_info("📍 Requer pathfinding e pode ter problemas com obstáculos")
+        warning("⚠️ Este teste usa movimento WASD tradicional")
+        info("🎮 Método alternativo - pode ser menos eficiente")
+        info("📍 Requer pathfinding e pode ter problemas com obstáculos")
         
         if not movement_manager:
-            ui_error("❌ Sistema de movimento não disponível")
-            ui_info("💡 MovementManager é necessário para teste WASD")
-            safe_input("\nPressione Enter para continuar...")
+            error("❌ Sistema de movimento não disponível")
+            info("💡 MovementManager é necessário para teste WASD")
+            self.pause_for_user()
             return
         
         confirm = safe_input("\nExecutar teste WASD? (s/n): ")
@@ -6037,21 +6048,21 @@ class GMDetectionMenu(BaseMenu):
             return
         
         try:
-            ui_info("🔍 Procurando itens GM na tela...")
+            info("🔍 Procurando itens GM na tela...")
             
             # Detectar item primeiro
             detection = handler.detect_verification_items()
             
             if not detection:
-                ui_warning("❌ Nenhum item GM detectado")
-                safe_input("\nPressione Enter para continuar...")
+                warning("❌ Nenhum item GM detectado")
+                self.pause_for_user()
                 return
             
             target_pos = detection['sqm_pos']
-            ui_success(f"✅ Item detectado em: ({target_pos[0]}, {target_pos[1]})")
+            success(f"✅ Item detectado em: ({target_pos[0]}, {target_pos[1]})")
             
             # Tentar navegação WASD
-            ui_info("🎮 Iniciando navegação WASD...")
+            info("🎮 Iniciando navegação WASD...")
             
             try:
                 # Usar sistema de movimento tradicional
@@ -6059,40 +6070,40 @@ class GMDetectionMenu(BaseMenu):
                     success = movement_manager.move_to_position(target_pos[0], target_pos[1])
                     
                     if success:
-                        ui_success("✅ Comando de movimento WASD enviado")
-                        ui_info("👀 Observe o movimento do personagem...")
+                        success("✅ Comando de movimento WASD enviado")
+                        info("👀 Observe o movimento do personagem...")
                         
                         # Aguardar movimento
                         time.sleep(5)
                         
-                        ui_info("\n⚠️ LIMITAÇÕES DO WASD:")
+                        info("\n⚠️ LIMITAÇÕES DO WASD:")
                         info("   • Pode ficar preso em obstáculos")
                         info("   • Movimento mais lento e previsível")
                         info("   • Requer pathfinding funcionando")
                         info("   • Menos natural para jogadores")
                         
                     else:
-                        ui_error("❌ Falha no comando de movimento WASD")
+                        error("❌ Falha no comando de movimento WASD")
                 else:
-                    ui_error("❌ MovementManager não suporta move_to_position")
+                    error("❌ MovementManager não suporta move_to_position")
                     
             except Exception as move_error:
-                ui_error(f"❌ Erro no movimento WASD: {move_error}")
+                error(f"❌ Erro no movimento WASD: {move_error}")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no teste WASD: {e}")
+            error(f"❌ Erro no teste WASD: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _continuous_monitoring_test(self, handler, movement_manager):
         """Teste de monitoramento contínuo"""
         clear_screen()
         show_header("🔄 Monitoramento Contínuo")
         
-        ui_warning("⚠️ MODO AUTOMÁTICO CONTÍNUO")
-        ui_info("📡 O sistema irá monitorar continuamente por itens GM")
-        ui_info("🚀 Navegação automática para qualquer item detectado")
-        ui_info("⏹️ Pressione Ctrl+C para parar")
+        warning("⚠️ MODO AUTOMÁTICO CONTÍNUO")
+        info("📡 O sistema irá monitorar continuamente por itens GM")
+        info("🚀 Navegação automática para qualquer item detectado")
+        info("⏹️ Pressione Ctrl+C para parar")
         
         confirm = safe_input("\nIniciar monitoramento contínuo? (s/n): ")
         
@@ -6103,8 +6114,8 @@ class GMDetectionMenu(BaseMenu):
             # Iniciar detecção automática
             handler.start_automatic_detection(movement_manager)
             
-            ui_success("🔄 Monitoramento iniciado!")
-            ui_info("📍 Aguardando detecções...")
+            success("🔄 Monitoramento iniciado!")
+            info("📍 Aguardando detecções...")
             
             # Loop de monitoramento
             try:
@@ -6113,19 +6124,19 @@ class GMDetectionMenu(BaseMenu):
                     time.sleep(5)
                     
                     if handler.verification_active:
-                        ui_info(f"🎯 Navegando para: {handler.verification_position}")
+                        info(f"🎯 Navegando para: {handler.verification_position}")
                     else:
-                        ui_info("👀 Monitorando...")
+                        info("👀 Monitorando...")
                         
             except KeyboardInterrupt:
-                ui_info("\n⏹️ Parando monitoramento...")
+                info("\n⏹️ Parando monitoramento...")
                 handler.stop_automatic_detection()
-                ui_success("✅ Monitoramento parado")
+                success("✅ Monitoramento parado")
                 
         except Exception as e:
-            ui_error(f"❌ Erro no monitoramento: {e}")
+            error(f"❌ Erro no monitoramento: {e}")
             
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_navigation_stats(self, handler):
         """Mostra estatísticas do sistema de navegação"""
@@ -6135,7 +6146,7 @@ class GMDetectionMenu(BaseMenu):
         try:
             stats = handler.get_statistics()
             
-            ui_info("📈 Estatísticas do Sistema:")
+            info("📈 Estatísticas do Sistema:")
             info(f"   • Sistema ativo: {'✅ Sim' if stats['enabled'] else '❌ Não'}")
             info(f"   • Navegação ativa: {'✅ Sim' if stats['verification_active'] else '❌ Não'}")
             info(f"   • Total de verificações: {stats['total_verifications']}")
@@ -6150,6 +6161,6 @@ class GMDetectionMenu(BaseMenu):
                 info(f"   • Última verificação: {last_time.strftime('%H:%M:%S')}")
             
         except Exception as e:
-            ui_error(f"❌ Erro ao obter estatísticas: {e}")
+            error(f"❌ Erro ao obter estatísticas: {e}")
         
-        safe_input("\nPressione Enter para continuar...")
+        self.pause_for_user()

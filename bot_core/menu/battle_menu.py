@@ -18,13 +18,6 @@ import time
 from typing import Optional
 from bot_core.menu.base_menu import BaseMenu
 from bot_core.controllers.battle_controller import BattleController
-from utils.safe_input import safe_input
-from utils.ui_logger import (
-    error, header, info,
-    loading, menu_title, progress,
-    separator, status_line, success,
-    warning
-)
 
 
 class BattleMenu(BaseMenu):
@@ -229,7 +222,7 @@ class BattleMenu(BaseMenu):
                 info(f"📊 Contraste: {template.get('contrast', 0):.1f}")
                 info(f"📅 Criado: {template.get('created_at', 'Desconhecido')}")
                 
-                input("\nPressione Enter para continuar...")
+                self.pause_for_user()
             else:
                 self.show_message("❌ Número inválido!", 1.5)
                 
@@ -349,7 +342,7 @@ class BattleMenu(BaseMenu):
             else:
                 info(f"\n⚠️ Poucos Pokémon detectados. Threshold atual: {self.controller.config.min_pokemon_threshold}")
             
-            input("\nPressione Enter para continuar...")
+            self.pause_for_user()
             
         except Exception as e:
             self.show_message(f"❌ Erro durante teste: {e}", 3)
@@ -832,7 +825,7 @@ class BattleMenu(BaseMenu):
                 if session['error']:
                     info(f"      ❌ Erro: {session['error']}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_detection_stats(self):
         """Mostra estatísticas detalhadas de detecção."""
@@ -847,7 +840,7 @@ class BattleMenu(BaseMenu):
         info(f"   Templates carregados: {stats.get('templates_loaded', 0)}")
         info(f"   Detectando ativamente: {'✅ Sim' if stats.get('is_detecting') else '❌ Não'}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _show_hotkey_stats(self):
         """Mostra estatísticas detalhadas de hotkeys."""
@@ -864,7 +857,7 @@ class BattleMenu(BaseMenu):
         info(f"   Tempo de execução: {stats.get('runtime', 0):.1f}s")
         info(f"   Teclas por segundo: {stats.get('keys_per_second', 0):.1f}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _run_diagnostic(self):
         """Executa diagnóstico completo do sistema."""
@@ -890,7 +883,7 @@ class BattleMenu(BaseMenu):
             for rec in diagnostic['recommendations']:
                 info(f"   • {rec}")
         
-        input("\nPressione Enter para continuar...")
+        self.pause_for_user()
     
     def _test_mode(self):
         """Ativa modo de teste por 30 segundos."""

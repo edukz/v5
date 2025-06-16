@@ -245,7 +245,7 @@ Entender as estatísticas e métricas do bot.
 
 2. **Visualize estatísticas gerais**
    ```
-   [1] Dashboard Geral
+   [1] Estatísticas Gerais
    
    📊 ESTATÍSTICAS GERAIS
    ├─ Tempo Total: 2h 34m

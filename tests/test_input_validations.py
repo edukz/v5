@@ -11,7 +11,7 @@ sys.path.insert(0, str(project_root))
 
 # from bot_core.utils.input_validator import InputValidator  # Esta classe não existe
 from utils.safe_input import SafeInput
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 
 def test_number_validation():

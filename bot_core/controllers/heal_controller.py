@@ -8,7 +8,7 @@ Controlador para integração do sistema de heal com o bot principal.
 import time
 from typing import Optional
 import logging
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from heal.heal_system import HealSystem
 from battle.battle_system import BattleSystem
 

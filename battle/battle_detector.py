@@ -24,7 +24,7 @@ import time
 import logging
 from typing import List, Dict, Any, Tuple, Optional
 from dataclasses import dataclass
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors, log_operation
 
 
@@ -248,10 +248,21 @@ class VisualBattleDetector(StandardErrorHandler):
         self.reload_templates()
         self.logger.debug("Detector visual de batalha inicializado")
     
-    def reload_templates(self):
-        """Recarrega todos os templates."""
-        self.templates = self.template_cache.load_templates()
-        self.logger.debug(f"Templates recarregados: {len(self.templates)} disponíveis")
+    def reload_templates(self, retry_count: int = 3):
+        """Recarrega todos os templates com retry automático."""
+        for attempt in range(retry_count):
+            self.templates = self.template_cache.load_templates()
+            
+            if len(self.templates) > 0:
+                self.logger.info(f"Templates recarregados: {len(self.templates)} disponíveis")
+                return True
+            
+            if attempt < retry_count - 1:
+                self.logger.warning(f"Nenhum template carregado, tentativa {attempt + 1}/{retry_count}")
+                time.sleep(1)  # Aguardar antes de tentar novamente
+        
+        self.logger.error(f"Falha ao carregar templates após {retry_count} tentativas")
+        return False
     
     def set_detection_region(self, region: Tuple[int, int, int, int]):
         """
@@ -330,8 +341,12 @@ class VisualBattleDetector(StandardErrorHandler):
         
         try:
             if len(self.templates) == 0:
-                self.logger.warning("Nenhum template carregado para detecção")
-                return DetectionResult(0, [], 0.0, 0.0, self.detection_region or (0, 0, 0, 0))
+                self.logger.warning("Nenhum template carregado, tentando recarregar...")
+                if self.reload_templates(retry_count=2):
+                    self.logger.info("Templates recarregados com sucesso")
+                else:
+                    self.logger.error("Falha ao recarregar templates")
+                    return DetectionResult(0, [], 0.0, 0.0, self.detection_region or (0, 0, 0, 0))
             
             # Converter imagem para escala de cinza (mais eficiente)
             gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)

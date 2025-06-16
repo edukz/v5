@@ -7,7 +7,7 @@ eliminando inconsistências entre diferentes módulos e garantindo configuraçã
 centralizada baseada em JSON.
 
 Exemplo de uso:
-    from utils.logging_factory import get_module_logger
+    from utils.unified_logging import get_module_logger
     
     # Para logger de módulo
     logger = get_module_logger(__name__)

@@ -420,7 +420,6 @@ gm_detection_v2/
 - **Cloud Templates**: Templates compartilhados da comunidade
 - **Advanced OCR**: Tesseract + EasyOCR híbrido
 - **Mobile Notifications**: Alertas via Telegram/Discord
-- **Web Dashboard**: Interface web para monitoramento
 - **Auto-Learning**: Sistema que aprende com detecções
 
 ## ⚠️ Importante

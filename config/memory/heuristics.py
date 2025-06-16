@@ -6,7 +6,7 @@ import struct
 import time
 from typing import List, Dict, Tuple, Optional
 from collections import defaultdict
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from .regions import MemoryRegion
 from .patterns import CoordinatePattern
 

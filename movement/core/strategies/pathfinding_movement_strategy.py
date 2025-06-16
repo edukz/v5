@@ -9,7 +9,7 @@ Best for complex environments with many obstacles.
 import logging
 from typing import Dict, List, Optional, Set, Tuple
 from ..interfaces import IMovementStrategy, IPathfinder, IObstacleTracker
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 
 class PathfindingMovementStrategy(IMovementStrategy):

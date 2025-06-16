@@ -9,7 +9,7 @@ import threading
 import time
 from typing import Optional
 import logging
-from utils.logging_utils import setup_logger
+from utils.unified_logging import setup_logger
 from .heal_system import HealSystem
 from .ocr_reader import OCRReader
 from .hp_region_selector import HPRegionSelector

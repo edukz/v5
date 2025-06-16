@@ -7,7 +7,7 @@ import functools
 from typing import Callable, Any, Dict, Optional
 from ..core.timing_engine import AdaptiveTimingEngine
 from ..core.interfaces import LagContext
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class TimingWrapper:

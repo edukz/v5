@@ -12,7 +12,7 @@ from movement.pathfinding.cache import PathCache
 from movement.pathfinding.astar import AStar
 from movement.obstacles.tracker import ObstacleTracker
 from movement.navigation.direction import DirectionPriority, get_direction, break_into_single_steps
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 def test_pathcache_import():

@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-06-14 14:38:46",
+  "total_time": 2.1,
+  "avg_fps": 0.48,
+  "memory_usage": 15.46,
+  "cpu_usage": 0.0,
+  "hotspots": [
+    {
+      "name": "test_operation",
+      "avg_time": 100.08,
+      "max_time": 100.08,
+      "count": 1,
+      "category": "timing"
+    },
+    {
+      "name": "custom_metric",
+      "avg_time": 42.5,
+      "max_time": 42.5,
+      "count": 1,
+      "category": "test"
+    }
+  ],
+  "suggestions": [
+    "⚡ Otimizar operação test_operation (100.08ms)",
+    "⚡ Otimizar operação custom_metric (42.5ms)"
+  ],
+  "counters": {
+    "movement_operations": 1
+  }
+}

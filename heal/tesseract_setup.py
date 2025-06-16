@@ -13,8 +13,8 @@ import json
 from pathlib import Path
 from typing import Optional
 import logging
-from utils.logging_utils import setup_logger
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import setup_logger
+from utils.unified_logging import get_ui_logger
 
 logger = setup_logger(__name__)
 

@@ -264,13 +264,13 @@ def safe_int_input(prompt: str,
                 
             # Dar feedback sobre o erro
             if attempt < max_attempts - 1:
-                from utils.ui_logger import ui_error
+                from utils.unified_logging import get_ui_logger
                 ui_error(f"Entrada inválida para {field_name}. Tente novamente.")
             
         except KeyboardInterrupt:
             return None
     
-    from utils.ui_logger import ui_error
+    from utils.unified_logging import get_ui_logger
     ui_error(f"Muitas tentativas inválidas para {field_name}")
     return None
 
@@ -301,12 +301,12 @@ def safe_name_input(prompt: str, field_name: str = "nome") -> Optional[str]:
                 
             # Dar feedback sobre o erro
             if attempt < max_attempts - 1:
-                from utils.ui_logger import ui_error
+                from utils.unified_logging import get_ui_logger
                 ui_error(f"Nome inválido para {field_name}. Use apenas letras, números, espaços, hífens e underscores.")
             
         except KeyboardInterrupt:
             return None
     
-    from utils.ui_logger import ui_error
+    from utils.unified_logging import get_ui_logger
     ui_error(f"Muitas tentativas inválidas para {field_name}")
     return None

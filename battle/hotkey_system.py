@@ -21,8 +21,8 @@ from typing import List, Dict, Any, Optional, Callable
 from dataclasses import dataclass, field
 from enum import Enum
 import random
-from utils.logging_utils import get_logger
-from utils.ui_logger import info, success, warning, error, header
+from utils.unified_logging import get_logger
+from utils.unified_logging import get_ui_logger
 
 
 class HotkeyAction(Enum):

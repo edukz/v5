@@ -28,7 +28,7 @@ from adaptive_timing import (
     get_optimal_delay,
     record_action_result
 )
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class AdaptiveTimingDemo:

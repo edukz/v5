@@ -3,7 +3,7 @@ Módulo de utilitários para gerenciamento de logs do PokeTibia Bot.
 Centraliza a lógica de configuração e acesso aos logs com rotação automática.
 
 DEPRECATED: Este módulo está sendo migrado para logging_factory.py
-Para novos códigos, use: from utils.logging_factory import get_module_logger
+Para novos códigos, use: from utils.unified_logging import get_module_logger
 """
 import logging
 import os
@@ -49,7 +49,7 @@ def get_logger(name: str, level: int = None) -> logging.Logger:
     # Usar nova factory se habilitada
     if USE_NEW_FACTORY:
         try:
-            from utils.logging_factory import get_logger as factory_get_logger
+            from utils.unified_logging import get_logger as factory_get_logger
             return factory_get_logger(name, level)
         except ImportError:
             # Fallback para método antigo se factory não estiver disponível
@@ -131,7 +131,7 @@ def setup_file_logging(log_file: str = None,
     except Exception as e:
         # Usar logging factory em vez de print
         try:
-            from utils.logging_factory import get_logger
+            from utils.unified_logging import get_logger
             logger = get_logger(__name__)
             logger.error("Erro ao criar handler de arquivo: %s", e)
         except ImportError:

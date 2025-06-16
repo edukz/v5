@@ -33,8 +33,9 @@ import json
 from contextlib import contextmanager
 
 from battle.battle_detector import VisualBattleDetector, DetectionResult
+from battle.fallback_detector import SmartBattleDetector
 from battle.hotkey_system import HotkeySystem
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors, log_operation
 
 
@@ -117,7 +118,8 @@ class BattleSystem(StandardErrorHandler):
         self.config = config or BattleConfig()
         
         # Componentes principais
-        self.detector = VisualBattleDetector()
+        primary_detector = VisualBattleDetector()
+        self.detector = SmartBattleDetector(primary_detector)  # Usar detector com fallback
         self.hotkey_system = HotkeySystem()
         
         # Estado do sistema
@@ -145,6 +147,7 @@ class BattleSystem(StandardErrorHandler):
         self.stats = BattleStats(start_time=datetime.now())
         self.consecutive_errors = 0
         self.last_error_time: Optional[float] = None
+        self.total_detections = 0
         
         # Callbacks e eventos
         self.state_change_callbacks: List[Callable] = []
@@ -721,9 +724,58 @@ class BattleSystem(StandardErrorHandler):
             return None
     
     def _on_detection_result(self, result: DetectionResult):
-        """Callback para resultados de detecção."""
-        # Log periódico apenas para debug
-        pass
+        """Callback para resultados de detecção com lógica de recuperação."""
+        try:
+            current_state = self.get_current_state()
+            
+            # Processar apenas se estiver em estado de detecção
+            if current_state != BattleState.DETECTING:
+                return
+            
+            # Verificar saúde do detector (se usa SmartBattleDetector)
+            if hasattr(self.detector, 'get_stats'):
+                stats = self.detector.get_stats()
+                fallback_rate = stats.get('fallback_rate', 0)
+                
+                # Log periódico sobre uso de fallback
+                if self.stats.battles_started % 10 == 0 and fallback_rate > 50:
+                    self.logger.warning(f"Alta taxa de fallback: {fallback_rate:.1f}% - considere verificar templates")
+            
+            # Atualizar estatísticas de detecção
+            self.total_detections += 1
+            with self._stats_lock:
+                self.stats.pokemon_detected_total += result.pokemon_count
+            
+            # Verificar se deve iniciar batalha
+            if result.pokemon_count >= self.config.min_pokemon_threshold:
+                # Verificar confiança mínima para evitar falsos positivos
+                min_confidence = 0.3 if hasattr(self.detector, 'fallback_detector') else 0.5
+                
+                if result.confidence_avg < min_confidence:
+                    self.logger.warning(
+                        f"Confiança muito baixa ({result.confidence_avg:.2f}) "
+                        f"para {result.pokemon_count} pokémon, aguardando..."
+                    )
+                    # Resetar contador de erros consecutivos se está detectando algo
+                    self.consecutive_errors = max(0, self.consecutive_errors - 1)
+                    return
+                
+                self.logger.info(
+                    f"Threshold atingido: {result.pokemon_count} pokémon detectados "
+                    f"(confiança: {result.confidence_avg:.2f})"
+                )
+                self._change_state(BattleState.BATTLE_START)
+                
+            # Log periódico de status (a cada 20 detecções)
+            if self.total_detections % 20 == 0:
+                self.logger.debug(
+                    f"Status de detecção: {result.pokemon_count} pokémon, "
+                    f"confiança: {result.confidence_avg:.2f}"
+                )
+                
+        except Exception as e:
+            self.logger.error(f"Erro no callback de detecção: {e}")
+            self._handle_error(f"Detection callback error: {e}")
     
     def _on_hotkey_sequence_start(self, sequence):
         """Callback para início de sequência de hotkeys."""

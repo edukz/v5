@@ -10,7 +10,7 @@ import math
 import logging
 from typing import Dict, List, Optional
 from ..interfaces import IMovementStrategy
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 
 class DirectMovementStrategy(IMovementStrategy):

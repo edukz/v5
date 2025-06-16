@@ -8,7 +8,7 @@ import subprocess
 import json
 import time
 from typing import List, Dict, Optional, Any, Tuple
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from config.constants import PATHS_DIR, DEFAULT_CONFIG_FILE
 from validators.ui_helpers import UIHelper
 from validators.path_validator import PathValidator

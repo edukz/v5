@@ -1,0 +1,6 @@
+15:18:01.751 | INFO     | ================================================================================
+15:18:01.752 | INFO     | WAYPOINT EXECUTION LOG - SISTEMA DE DEBUG ATIVO
+15:18:01.752 | INFO     | ================================================================================
+15:18:01.884 | INFO     | PATH EXECUTION STARTED - Total waypoints: 19
+15:18:01.884 | INFO     | Starting from index: 0
+15:18:01.884 | INFO     | [0.0s] #000/019 | STARTING     | move     | Target: (3156, 2244, 6) | Current: {'x': 3154, 'y': 2258, 'z': 6}

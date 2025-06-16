@@ -10,7 +10,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta
 
 from ..core.interfaces import ITimingAnalytics, TimingMeasurement
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class TimingAnalytics(ITimingAnalytics):

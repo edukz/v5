@@ -790,7 +790,6 @@ ab_tester.run_test(duration_minutes=30)
 - **Persistence**: Cache persistente entre sessões
 
 ### **2. Integrações Futuras**
-- **Dashboard Web**: Interface visual para monitoramento
 - **Webhooks**: Alertas via Discord/Slack
 - **Metrics Export**: Integração com Prometheus/Grafana
 - **Cloud Storage**: Backup de configurações otimizadas

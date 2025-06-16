@@ -2,7 +2,7 @@
 Verifica se todas as dependências do sistema de batalha estão instaladas
 """
 import sys
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 header("=== Verificando Dependências do Sistema de Batalha ===")
 separator()

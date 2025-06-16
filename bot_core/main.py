@@ -9,7 +9,7 @@ import os
 # Adicionar diretório pai ao path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils.logging_utils import setup_file_logging, get_logger
+from utils.unified_logging import setup_file_logging, get_logger
 from utils.shutdown_manager import shutdown_manager
 # Verificação de versão será feita manualmente
 from bot_core.menu.main_menu import MainMenu

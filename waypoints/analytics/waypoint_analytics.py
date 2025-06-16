@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 from ..core.waypoint_manager import BattleWaypoint, WaypointType, WaypointPriority
 from ..optimization.route_optimizer import OptimizedRoute, OptimizationStrategy
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 @dataclass

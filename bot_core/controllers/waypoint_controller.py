@@ -12,7 +12,7 @@ from waypoints import (
     WaypointDetector, RouteOptimizer, OptimizationStrategy,
     WaypointBattleLogic, BattleContext, WaypointAnalytics
 )
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class WaypointControllerState(Enum):

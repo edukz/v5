@@ -6,7 +6,7 @@ import sys
 import time
 from typing import Dict, List, Tuple, Optional
 import platform
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 # Códigos de cores ANSI
 class Colors:

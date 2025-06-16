@@ -8,7 +8,7 @@ import time
 from .factory import MovementFactory
 from .interfaces import IMovementController
 from ..pathfinding.cache import PathCache
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_module_logger
 
 
 class MovementEngineWrapper:
@@ -27,7 +27,7 @@ class MovementEngineWrapper:
         """
         self.memory = memory_manager
         self.config_path = config_path
-        self.logger = get_logger(__name__)
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
         
         # Importar config
         from config.config_utils import get_config

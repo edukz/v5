@@ -3,7 +3,7 @@ Sistema de validação e tratamento de erros consolidado.
 """
 import os
 from typing import Any, Dict, Optional, Tuple
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class ValidationError(Exception):

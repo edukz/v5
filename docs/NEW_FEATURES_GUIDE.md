@@ -18,7 +18,7 @@ Esta versão traz uma completa reformulação do bot com foco em performance, es
 ### 3. Sistema de Analytics Expandido
 - **Métricas em Tempo Real** - Taxa de sucesso, tempo médio, etc
 - **Relatórios Detalhados** - Exportação em múltiplos formatos
-- **Dashboard Interativo** - Visualização clara de estatísticas
+- **Sistema Interativo** - Visualização clara de estatísticas
 
 ### 4. Recursos Mantidos e Melhorados
 - **Sistema de Favoritos** - Agora com hotkeys globais

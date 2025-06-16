@@ -9,7 +9,7 @@ Best for safe, open areas where speed is critical.
 import logging
 from typing import Dict, List, Optional, Tuple
 from ..interfaces import IMovementStrategy
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 
 class TurboMovementStrategy(IMovementStrategy):

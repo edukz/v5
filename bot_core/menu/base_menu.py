@@ -5,7 +5,7 @@ Fornece funcionalidades comuns e padrão para criação de menus.
 import os
 from abc import ABC, abstractmethod
 from typing import Dict, Callable, Optional, Any
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class BaseMenu(ABC):
@@ -210,3 +210,174 @@ class BaseMenu(ABC):
         except (EOFError, KeyboardInterrupt):
             print("\n\n⚠️ Operação cancelada.")
             return False
+    
+    def safe_input(self, prompt: str) -> str:
+        """
+        Obtém input do usuário com tratamento seguro de exceções.
+        
+        Args:
+            prompt: Mensagem de prompt
+            
+        Returns:
+            String do usuário ou string vazia se cancelado
+        """
+        try:
+            return input(prompt).strip()
+        except (KeyboardInterrupt, EOFError):
+            return ""
+    
+    def display_success(self, message: str):
+        """Exibe mensagem de sucesso padronizada."""
+        print(f"✅ {message}")
+    
+    def display_error(self, message: str):
+        """Exibe mensagem de erro padronizada."""
+        print(f"❌ {message}")
+    
+    def display_warning(self, message: str):
+        """Exibe mensagem de aviso padronizada."""
+        print(f"⚠️ {message}")
+    
+    def display_info(self, message: str):
+        """Exibe mensagem informativa padronizada."""
+        print(f"ℹ️ {message}")
+    
+    def pause_for_user(self, message: str = "Pressione Enter para continuar..."):
+        """Pausa e aguarda o usuário pressionar Enter."""
+        try:
+            input(f"\n{message}")
+        except (KeyboardInterrupt, EOFError):
+            pass
+    
+    def display_status_section(self, title: str, data: dict, format_func: Optional[Callable] = None):
+        """
+        Exibe uma seção de status formatada.
+        
+        Args:
+            title: Título da seção
+            data: Dados para exibir
+            format_func: Função opcional para formatação customizada
+        """
+        print(f"\n{title}:")
+        print("-" * len(title))
+        
+        if format_func:
+            format_func(data)
+        else:
+            for key, value in data.items():
+                print(f"  {key}: {value}")
+    
+    def select_from_list(self, items: list, prompt: str = "Escolha um item:", 
+                        display_func: Optional[Callable] = None) -> Optional[str]:
+        """
+        Permite ao usuário selecionar um item de uma lista.
+        
+        Args:
+            items: Lista de itens para selecionar
+            prompt: Mensagem de prompt
+            display_func: Função para exibir cada item
+            
+        Returns:
+            Item selecionado ou None se cancelado
+        """
+        if not items:
+            self.display_warning("Nenhum item disponível para seleção.")
+            return None
+        
+        print(f"\n{prompt}")
+        print("-" * len(prompt))
+        
+        for i, item in enumerate(items, 1):
+            if display_func:
+                display_text = display_func(item)
+            else:
+                display_text = str(item)
+            print(f"  [{i}] {display_text}")
+        
+        print(f"  [0] Cancelar")
+        
+        while True:
+            try:
+                choice = input(f"\nEscolha (0-{len(items)}): ").strip()
+                
+                if choice == '0':
+                    return None
+                
+                if choice.isdigit():
+                    index = int(choice) - 1
+                    if 0 <= index < len(items):
+                        return items[index]
+                
+                self.display_error("Opção inválida! Tente novamente.")
+                
+            except (KeyboardInterrupt, EOFError):
+                return None
+    
+    def check_controller_available(self, controller, controller_name: str) -> bool:
+        """
+        Verifica se um controller está disponível e operacional.
+        
+        Args:
+            controller: Instância do controller
+            controller_name: Nome do controller para mensagens
+            
+        Returns:
+            True se disponível, False caso contrário
+        """
+        if controller is None:
+            self.display_error(f"{controller_name} não está disponível!")
+            return False
+        
+        try:
+            # Tenta acessar um método básico para verificar se está funcionando
+            if hasattr(controller, 'get_status'):
+                controller.get_status()
+            return True
+        except Exception as e:
+            self.display_error(f"Erro ao acessar {controller_name}: {e}")
+            return False
+    
+    def display_controller_status(self, title: str, status_data: dict):
+        """
+        Exibe status de um controller de forma padronizada.
+        
+        Args:
+            title: Título do status
+            status_data: Dados de status do controller
+        """
+        print(f"\n{title}:")
+        print("-" * len(title))
+        
+        if not status_data:
+            self.display_warning("Status não disponível")
+            return
+        
+        # Status básico
+        if 'is_running' in status_data:
+            status_text = "🟢 Ativo" if status_data['is_running'] else "🔴 Inativo"
+            print(f"  Status: {status_text}")
+        
+        if 'last_action' in status_data:
+            print(f"  Última ação: {status_data['last_action']}")
+        
+        if 'error_count' in status_data:
+            print(f"  Erros: {status_data['error_count']}")
+        
+        # Exibe dados adicionais
+        for key, value in status_data.items():
+            if key not in ['is_running', 'last_action', 'error_count']:
+                print(f"  {key}: {value}")
+    
+    def handle_controller_error(self, controller_name: str, error: Exception, operation: str = "operação"):
+        """
+        Trata erros de controller de forma padronizada.
+        
+        Args:
+            controller_name: Nome do controller
+            error: Exceção ocorrida
+            operation: Nome da operação que falhou
+        """
+        error_msg = f"Erro no {controller_name} durante {operation}: {error}"
+        self.display_error(error_msg)
+        self.logger.error(error_msg, exc_info=True)
+        self.pause_for_user()

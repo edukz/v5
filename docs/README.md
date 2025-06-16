@@ -36,7 +36,7 @@ Bem-vindo à documentação completa do PokeTibia Bot! Aqui você encontrará to
 
 ### 📊 **Analytics e Estatísticas**
 - [Sistema de Analytics](ANALYTICS_SYSTEM.md) - Métricas e relatórios
-- [Dashboard de Performance](ANALYTICS_DASHBOARD.md) - Visualize seus dados
+- [Sistema de Analytics](ANALYTICS_SYSTEM.md) - Visualize seus dados
 - [Exportação de Dados](DATA_EXPORT.md) - Como exportar estatísticas
 
 ### 🛤️ **Sistema de Caminhos**

@@ -7,7 +7,7 @@ import time
 import logging
 from datetime import datetime
 from typing import Dict, Any, Optional
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 from utils.error_handler import StandardErrorHandler, log_errors
 from utils.validation import Validator, ValidationError, ErrorHandler
 

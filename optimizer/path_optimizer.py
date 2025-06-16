@@ -11,16 +11,20 @@ import logging
 
 from .algorithms import PathOptimizationAlgorithms
 from .suggestions import OptimizationSuggestions
-
-logger = logging.getLogger(__name__)
+from utils.unified_logging import get_module_logger
 
 
 class PathOptimizer:
     """Analisa e otimiza caminhos gravados."""
     
     def __init__(self):
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
+        self.logger.info("Inicializando PathOptimizer")
+        
         self.algorithms = PathOptimizationAlgorithms()
         self.suggestions = OptimizationSuggestions()
+        
+        self.logger.debug("PathOptimizer inicializado com algoritmos e sugestões")
     
     def analyze_path(self, path_file: str) -> Dict[str, Any]:
         """
@@ -32,14 +36,20 @@ class PathOptimizer:
         Returns:
             Relatório de análise
         """
+        self.logger.info(f"Analisando caminho: {os.path.basename(path_file)}")
+        
         try:
             # Carregar caminho
             with open(path_file, 'r', encoding='utf-8') as f:
                 path_data = json.load(f)
             
+            self.logger.debug(f"Caminho carregado: {len(path_data)} ações")
+            
             # Separar por tipo de ação
             move_actions = [a for a in path_data if a.get('type', 'move') == 'move']
             all_actions = path_data
+            
+            self.logger.debug(f"Encontradas {len(move_actions)} ações de movimento de {len(all_actions)} totais")
             
             # Análises
             report = {

@@ -23,7 +23,7 @@ from datetime import datetime
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from memory.memory_manager import SimpleMemoryManager
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from config.constants import GAME_PROCESS_NAME
 
 # Importar novo sistema de auto-detecção

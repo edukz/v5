@@ -7,6 +7,10 @@ import logging
 import os
 import shutil
 from typing import Dict, Any, Union, List
+from utils.unified_logging import get_module_logger
+
+# Configure logger
+logger = get_module_logger(__name__)
 
 # Valores padrão para configurações
 DEFAULT_CONFIG = {

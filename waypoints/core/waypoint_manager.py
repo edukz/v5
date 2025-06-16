@@ -11,7 +11,7 @@ from dataclasses import dataclass, asdict
 from enum import Enum
 from pathlib import Path
 
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class WaypointType(Enum):

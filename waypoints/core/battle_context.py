@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 from .waypoint_manager import BattleWaypoint, WaypointType
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class BattleState(Enum):

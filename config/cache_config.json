@@ -3,52 +3,43 @@
     "memory": {
       "cache_type": "lru",
       "ttl": 0.1,
-      "max_size": 1000
+      "max_size": 2250,
+      "stability_threshold": 2,
+      "max_change_ratio": 0.1
     },
     "ocr": {
-      "cache_type": "stability", 
+      "cache_type": "stability",
       "ttl": 0.5,
+      "max_size": 1000,
       "stability_threshold": 2,
       "max_change_ratio": 0.1
     },
     "screenshots": {
       "cache_type": "ttl",
       "ttl": 0.2,
-      "max_size": 100
+      "max_size": 100,
+      "stability_threshold": 2,
+      "max_change_ratio": 0.1
     },
     "templates": {
       "cache_type": "lru",
       "ttl": 300.0,
-      "max_size": 50
+      "max_size": 50,
+      "stability_threshold": 2,
+      "max_change_ratio": 0.1
     },
     "gm_detection": {
-      "cache_type": "ttl", 
+      "cache_type": "ttl",
       "ttl": 1.0,
-      "max_size": 200
-    },
-    "battle_detection": {
-      "cache_type": "ttl",
-      "ttl": 0.3,
-      "max_size": 150
-    },
-    "waypoint_analytics": {
-      "cache_type": "ttl",
-      "ttl": 300.0,
-      "max_size": 100
-    },
-    "waypoint_detection": {
-      "cache_type": "lru",
-      "ttl": 600.0,
-      "max_size": 50
+      "max_size": 200,
+      "stability_threshold": 2,
+      "max_change_ratio": 0.1
     }
   },
-  "cleanup": {
-    "interval_seconds": 30,
-    "aggressive_cleanup": false
-  },
-  "metrics": {
+  "optimization": {
     "enabled": true,
-    "history_retention_minutes": 1440,
-    "snapshot_interval_seconds": 60
+    "interval": 300,
+    "min_requests": 100,
+    "last_optimization": 1750111228.3267243
   }
 }

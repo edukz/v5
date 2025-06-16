@@ -13,7 +13,7 @@ import shutil
 # Adicionar diretório raiz ao path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils.logging_utils import get_logger, setup_file_logging, _logging_configured
+from utils.unified_logging import get_logger, setup_file_logging, _logging_configured
 
 
 class TestGetLogger:

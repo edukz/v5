@@ -8,8 +8,8 @@ import shutil
 import time
 from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
-from utils.logging_utils import get_logger
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_logger
+from utils.unified_logging import get_ui_logger
 from config.constants import PATHS_DIR
 
 

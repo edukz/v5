@@ -4,7 +4,7 @@ Estratégia de auto-detecção automática usando heurísticas.
 
 import time
 from typing import List, Dict, Optional
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from ..regions import MemoryRegion
 from ..heuristics import HeuristicCoordinateFinder
 from ..validators import CoordinateValidator, AddressValidator

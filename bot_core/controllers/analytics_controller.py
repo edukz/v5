@@ -4,7 +4,7 @@ Controller para funcionalidades de analytics e estatísticas.
 import os
 import time
 from typing import Dict, List, Any, Optional
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from utils.validation import Validator, ValidationError, ErrorHandler
 
 

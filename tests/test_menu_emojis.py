@@ -4,7 +4,7 @@ Teste para verificar os emojis do menu
 """
 import sys
 from pathlib import Path
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 # Adicionar path do projeto
 project_root = Path(__file__).parent.parent

@@ -5,7 +5,7 @@ Pattern matching para coordenadas em memória.
 import struct
 from typing import List, Dict, Tuple, Optional
 from collections import defaultdict
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from .regions import MemoryRegion
 
 logger = get_logger(__name__)

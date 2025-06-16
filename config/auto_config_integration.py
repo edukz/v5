@@ -10,7 +10,7 @@ import json
 import ctypes
 import psutil
 from typing import Dict, Optional, Any
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from utils.ui_logger import ui_info, ui_success, ui_error, ui_warning
 
 logger = get_logger(__name__)

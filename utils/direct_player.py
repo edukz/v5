@@ -25,12 +25,12 @@ sys.path.insert(0, project_root)
 # Verificar se deve usar clean output
 if os.environ.get('POKEBOT_CLEAN_OUTPUT', '0') == '1':
     # Configurar logging
-    from utils.logging_utils import get_logger
+    from utils.unified_logging import get_logger
 
 # Importar módulos utilitários centralizados
 from config.constants import SAVED_STATES_DIR
 from config.config_utils import get_config
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 # Já importado acima
 from memory.memory_manager import get_memory_manager
 from movement.movement_utils_simple import SimpleMovementManager, get_coordinates_from_memory

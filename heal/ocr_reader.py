@@ -12,7 +12,7 @@ import re
 import os
 from typing import Optional, Tuple, Dict, Any, List
 import logging
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 class OCRReader:
     def __init__(self, tesseract_path: Optional[str] = None):

@@ -5,8 +5,8 @@ Migrado do start_bot.py e integrado com FavoritesManager.
 import os
 import time
 from typing import List, Dict, Any, Optional, Tuple
-from utils.logging_utils import get_logger
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_logger
+from utils.unified_logging import get_ui_logger
 from favorites.favorites_manager import FavoritesManager
 
 

@@ -10,7 +10,7 @@ import os
 # Adicionar diretório pai ao path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils.logging_utils import get_log_stats, force_log_rotation, clean_old_logs
+from utils.unified_logging import get_log_stats, force_log_rotation, clean_old_logs
 
 
 def show_stats(log_dir="logs"):

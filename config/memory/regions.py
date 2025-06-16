@@ -5,7 +5,7 @@ Gerenciamento de regiões de memória para scanning.
 import platform
 import ctypes
 from typing import List, Optional
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 logger = get_logger(__name__)
 

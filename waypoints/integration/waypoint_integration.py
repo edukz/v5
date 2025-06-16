@@ -11,7 +11,7 @@ from ..core.waypoint_manager import WaypointManager, BattleWaypoint
 from ..core.battle_context import WaypointBattleLogic, BattleContext
 from ..optimization.route_optimizer import RouteOptimizer, OptimizedRoute
 from ..analytics.waypoint_analytics import WaypointAnalytics
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class WaypointIntegration:

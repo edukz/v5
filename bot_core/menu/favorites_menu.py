@@ -5,10 +5,6 @@ Migrado do start_bot.py e integrado com FavoritesController.
 from bot_core.menu.base_menu import BaseMenu
 from bot_core.controllers.favorites_controller import FavoritesController
 from bot_core.ui.display import print_table
-from utils.ui_logger import (
-    menu_title, status_line, separator, header,
-    info, success, warning, error, loading
-)
 
 
 class FavoritesMenu(BaseMenu):

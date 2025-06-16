@@ -21,8 +21,8 @@ from PIL import Image
 import os
 import json
 from typing import Tuple, Optional, List, Dict, Any
-from utils.logging_utils import get_logger
-from utils.ui_logger import info, success, error, header
+from utils.unified_logging import get_logger
+from utils.unified_logging import get_ui_logger
 
 # Importação condicional do tkinter
 try:

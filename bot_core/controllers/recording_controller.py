@@ -6,7 +6,7 @@ import os
 import sys
 import subprocess
 from typing import Optional
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from config.constants import PATHS_DIR
 
 

@@ -10,8 +10,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from utils.validation import Validator, ValidationError, ErrorHandler
-from utils.logging_utils import get_logger
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_logger
+from utils.unified_logging import get_ui_logger
 
 logger = get_logger(__name__)
 

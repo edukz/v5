@@ -2,6 +2,7 @@
 Sistema de cálculo de direções e navegação.
 """
 from typing import Dict, List, Tuple, Set, Optional
+from utils.unified_logging import get_module_logger
 
 
 class DirectionPriority:
@@ -9,6 +10,8 @@ class DirectionPriority:
     Sistema para calcular melhores direções baseado no destino,
     PRIORIZANDO DIAGONAIS que mantêm o sentido do movimento original.
     """
+    
+    logger = get_module_logger(__name__, "DirectionPriority")
     
     @staticmethod
     def get_priority_directions(current: Tuple[int, int], target: Tuple[int, int], 
@@ -27,6 +30,9 @@ class DirectionPriority:
         """
         if blocked is None:
             blocked = set()
+        
+        DirectionPriority.logger.debug(f"Calculando direções prioritárias de {current} para {target}, "
+                                     f"{len(blocked)} obstáculos bloqueados")
             
         # Calcular direção geral para o target
         dx = 1 if target[0] > current[0] else -1 if target[0] < current[0] else 0
@@ -71,6 +77,7 @@ class DirectionPriority:
                 if next_pos not in blocked:
                     priority_dirs.append(d)
         
+        DirectionPriority.logger.debug(f"Direções prioritárias calculadas: {len(priority_dirs)} opções disponíveis")
         return priority_dirs
 
 
@@ -85,12 +92,16 @@ def get_direction(cur: Dict[str, int], nxt: Dict[str, int]) -> List[str]:
     Returns:
         Lista de teclas a pressionar (w, a, s, d)
     """
+    logger = get_module_logger(__name__, "get_direction")
+    
     dx, dy = nxt['x'] - cur['x'], nxt['y'] - cur['y']
     keys: List[str] = []
     if dy < 0: keys.append('w')  # Norte
     if dy > 0: keys.append('s')  # Sul
     if dx > 0: keys.append('d')  # Leste
     if dx < 0: keys.append('a')  # Oeste
+    
+    logger.debug(f"Teclas calculadas para movimento de {cur} para {nxt}: {keys}")
     return keys
 
 
@@ -105,12 +116,16 @@ def break_into_single_steps(start: Dict[str, int], end: Dict[str, int]) -> List[
     Returns:
         Lista de posições intermediárias de 1 SQM cada
     """
+    logger = get_module_logger(__name__, "break_into_single_steps")
+    
     steps = []
     current_x, current_y = start['x'], start['y']
     target_x, target_y = end['x'], end['y']
     
     # Incluir z se disponível
     z = start.get('z', end.get('z'))
+    
+    logger.debug(f"Quebrando movimento de {start} para {end} em passos únicos")
     
     while current_x != target_x or current_y != target_y:
         # Mover primeiro na diagonal se possível
@@ -153,4 +168,5 @@ def break_into_single_steps(start: Dict[str, int], end: Dict[str, int]) -> List[
         steps.append(step)
         current_x, current_y = next_x, next_y
     
+    logger.debug(f"Movimento quebrado em {len(steps)} passos únicos")
     return steps

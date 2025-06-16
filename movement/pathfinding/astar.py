@@ -5,12 +5,16 @@ import heapq
 from typing import List, Tuple, Set, Optional
 
 from .cache import PathCache
+from utils.unified_logging import get_module_logger
 
 
 class AStar:
     """
     Implementação do algoritmo A* para pathfinding.
     """
+    
+    def __init__(self):
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
     
     @staticmethod
     def heuristic(a: Tuple[int, int], b: Tuple[int, int]) -> float:
@@ -20,8 +24,7 @@ class AStar:
         # Penalizar levemente movimentos não-diagonais para preferir diagonais
         return max(dx, dy) + 0.1 * abs(dx - dy)
     
-    @staticmethod
-    def find_path(start: Tuple[int, int], goal: Tuple[int, int], 
+    def find_path(self, start: Tuple[int, int], goal: Tuple[int, int], 
                   obstacles: Set[Tuple[int, int]], max_search_area: int = 50,
                   path_cache: Optional[PathCache] = None) -> List[Tuple[int, int]]:
         """
@@ -37,14 +40,18 @@ class AStar:
         Returns:
             Lista de posições do caminho ou lista vazia se não houver caminho
         """
+        self.logger.debug(f"Iniciando A* de {start} para {goal} com {len(obstacles)} obstáculos")
+        
         # Verificar se o objetivo está bloqueado
         if goal in obstacles:
+            self.logger.warning(f"Objetivo {goal} está bloqueado por obstáculo")
             return []
         
         # Tentar buscar no cache primeiro
         if path_cache:
             cached_path = path_cache.get(start, goal, obstacles)
             if cached_path is not None:
+                self.logger.debug(f"Caminho encontrado no cache: {len(cached_path)} passos")
                 return cached_path
         
         # Direções possíveis (8 direções incluindo diagonais)

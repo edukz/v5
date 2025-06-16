@@ -4,26 +4,19 @@ PokeTibia Bot - Menu Principal
 Sistema com Arquitetura Modular MVC
 """
 import os
-from utils.logging_utils import setup_file_logging, get_logger
+from utils.unified_logging import get_logger
 
 # Garantir que o diretório atual é o diretório do script
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-# Configurar logging com rotação automática
-setup_file_logging(
-    log_file="logs/poketibia_bot.log",
-    max_bytes=10_000_000,  # 10MB
-    backup_count=5
-)
+# Configurar logging (unified logging já configura automaticamente)
+logger = get_logger(__name__)
 
 # Aplicar melhorias de UI para interface mais limpa
 try:
-    from utils.ui_logger import setup_clean_logging
-    setup_clean_logging()
+    from utils.unified_logging import get_ui_logger
 except ImportError:
     pass  # Se não existir, continua com logging normal
-
-logger = get_logger(__name__)
 logger.info("="*60)
 logger.info("PokeTibia Bot iniciado - Arquitetura Modular")
 logger.info("="*60)

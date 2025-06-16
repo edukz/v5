@@ -20,7 +20,7 @@ sys.path.insert(0, project_root)
 
 from memory.memory_manager import SimpleMemoryManager
 from config.config_utils import get_config
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_module_logger
 
 # Importar componentes refatorados
 from .pathfinding.cache import PathCache
@@ -56,7 +56,7 @@ def get_coordinates_from_memory(memory, config_path="config/config.json") -> Dic
             
         return pos
     except Exception as e:
-        logger = get_logger(__name__)
+        logger = get_module_logger(__name__, "get_coordinates_from_memory")
         # Mensagem mais amigável para o usuário
         if "Error 299" in str(e) or "ReadProcessMemory" in str(e):
             logger.debug(f"🎮 Aguardando PokeTibia iniciar para ler coordenadas...")
@@ -85,7 +85,7 @@ class SimpleMovementManager:
         )
         self.memory = memory_manager
         self.config = get_config(config_path)
-        self.logger = get_logger(__name__)
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
         
         # Log de inicialização
         self.logger.info("SimpleMovementManager inicializado")
@@ -146,6 +146,9 @@ class SimpleMovementManager:
         # Cache simplificado para reprodução fiel
         self.path_cache = PathCache(max_size=50, ttl=60.0)  # Cache menor e duradouro
         self.logger.info("PathCache SIMPLIFICADO inicializado para reprodução fiel")
+        
+        # Instância do AStar para pathfinding
+        self.astar = AStar()
     
     def update_position(self) -> Dict[str, int]:
         """
@@ -225,12 +228,12 @@ class SimpleMovementManager:
             detour_pos = (current_pos[0] + direction[0], current_pos[1] + direction[1])
             if detour_pos not in obstacles:
                 # Verificar se consegue voltar ao caminho original
-                path_back = AStar.find_path(detour_pos, original_target, obstacles, max_search_area=10, path_cache=self.path_cache)
+                path_back = self.astar.find_path(detour_pos, original_target, obstacles, max_search_area=10, path_cache=self.path_cache)
                 if path_back:
                     return [detour_pos] + path_back[:2]  # Retornar desvio + primeiros passos de volta
         
         # Se contorno simples falhou, usar A* para rota mais complexa
-        full_path = AStar.find_path(current_pos, original_target, obstacles, path_cache=self.path_cache)
+        full_path = self.astar.find_path(current_pos, original_target, obstacles, path_cache=self.path_cache)
         return full_path[:5] if full_path else []  # Retornar apenas os primeiros passos
     
     def move_to_single_sqm(self, target: Dict[str, int], smooth_mode: bool = True) -> bool:
@@ -429,7 +432,7 @@ class SimpleMovementManager:
                     obstacles = self.obstacle_tracker.get_all_obstacles()
                     
                     # Calcular caminho com A*
-                    path = AStar.find_path(current_tuple, target_tuple, obstacles, path_cache=self.path_cache)
+                    path = self.astar.find_path(current_tuple, target_tuple, obstacles, path_cache=self.path_cache)
                     
                     if path:
                         success = True
@@ -470,7 +473,7 @@ class SimpleMovementManager:
                             # Adicionar obstáculo e tentar UMA vez com pathfinding
                             self.obstacle_tracker.add_obstacle((step['x'], step['y']), is_static=False)
                             obstacles = self.obstacle_tracker.get_all_obstacles()
-                            new_path = AStar.find_path(
+                            new_path = self.astar.find_path(
                                 (current_pos['x'], current_pos['y']),
                                 target_tuple,
                                 obstacles,

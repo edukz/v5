@@ -2,7 +2,7 @@
 """
 Mostra como ficará o menu principal com os emojis
 """
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 separator()
 header("             POKETIBIA BOT v2.0 - 🚀 Modular Edition")

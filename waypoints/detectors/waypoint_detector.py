@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from ..core.waypoint_manager import WaypointType, WaypointPriority
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class DetectionMethod(Enum):

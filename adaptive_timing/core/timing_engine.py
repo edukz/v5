@@ -13,7 +13,7 @@ from .interfaces import (
     LagContext, TimingMeasurement, TimingProfile,
     TimingException, DetectorNotAvailableError
 )
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class AdaptiveTimingEngine:

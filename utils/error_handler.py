@@ -7,7 +7,7 @@ de erros em todo o projeto, com logging estruturado e contexto adequado.
 
 Exemplo de uso:
     from utils.error_handler import StandardErrorHandler
-    from utils.logging_factory import get_module_logger
+    from utils.unified_logging import get_module_logger
     
     class MinhaClasse(StandardErrorHandler):
         def __init__(self):

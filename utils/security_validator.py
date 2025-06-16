@@ -12,7 +12,7 @@ import threading
 import time
 from typing import Any, List, Dict, Optional, Tuple, Union
 from dataclasses import dataclass
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 @dataclass

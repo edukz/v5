@@ -6,7 +6,7 @@ import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from utils.ui_logger import setup_clean_logging, info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 import logging
 
 
@@ -63,7 +63,7 @@ def create_clean_menu_wrapper():
 """
 Wrapper para interface limpa de menus.
 """
-from utils.ui_logger import success, warning, info, error, clear_screen_area
+from utils.unified_logging import get_ui_logger
 import logging
 
 class CleanMenuMixin:
@@ -114,7 +114,7 @@ def test_clean_interface():
     """Testa a interface limpa."""
     info("\n🧪 Testando interface limpa...")
     
-    from utils.ui_logger import success, warning, info, error, clear_screen_area
+    from utils.unified_logging import get_ui_logger
     
     # Simular algumas operações
     info("Carregando sistema...")

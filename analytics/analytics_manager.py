@@ -12,7 +12,7 @@ import threading
 
 from .metrics import PathMetric, SessionMetric, GlobalMetrics
 from .storage import AnalyticsStorage
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 
 class AnalyticsManager:

@@ -5,7 +5,8 @@ Migrado do start_bot.py e integrado com PathController.
 from bot_core.menu.base_menu import BaseMenu
 from bot_core.controllers.path_controller import PathController
 from bot_core.ui.display import print_table, format_file_size, format_duration
-from utils.ui_logger import error, info, separator
+from utils.unified_logging import get_ui_logger, get_logger
+from utils.ui_logger import info, error, warning, success, separator
 
 
 class PathMenu(BaseMenu):
@@ -14,6 +15,7 @@ class PathMenu(BaseMenu):
     def __init__(self):
         super().__init__("GERENCIAMENTO DE CAMINHOS")
         self.controller = PathController()
+        self.logger = get_logger(__name__)
     
     def _setup_options(self):
         """Configura as opções do menu."""
@@ -33,6 +35,7 @@ class PathMenu(BaseMenu):
     
     def _list_paths(self):
         """Lista todos os caminhos com informações detalhadas."""
+        self.logger.info("Listando caminhos gravados")
         info("\n📋 LISTA DE CAMINHOS GRAVADOS")
         separator("-", 60)
         
@@ -41,6 +44,7 @@ class PathMenu(BaseMenu):
         if not paths:
             info("\n❌ Nenhum caminho encontrado.")
             info("   Use a opção de gravação para criar caminhos.")
+            self.logger.warning("Nenhum caminho encontrado")
             return
         
         # Preparar dados para tabela
@@ -132,9 +136,11 @@ class PathMenu(BaseMenu):
         success, message = self.controller.rename_path(path_file, new_name)
         
         if success:
-            info(f"\n✅ {message}")
+            success(f"\n✅ {message}")
+            self.logger.info(f"Caminho renomeado: {path_file} -> {new_name}")
         else:
-            info(f"\n❌ {message}")
+            error(f"\n❌ {message}")
+            self.logger.error(f"Erro ao renomear caminho: {message}")
     
     def _duplicate_path(self):
         """Duplica um caminho."""
@@ -167,9 +173,11 @@ class PathMenu(BaseMenu):
         success, message = self.controller.duplicate_path(path_file, new_name)
         
         if success:
-            info(f"\n✅ {message}")
+            success(f"\n✅ {message}")
+            self.logger.info(f"Caminho duplicado: {path_file} -> {new_name}")
         else:
-            info(f"\n❌ {message}")
+            error(f"\n❌ {message}")
+            self.logger.error(f"Erro ao duplicar caminho: {message}")
     
     def _delete_path(self):
         """Exclui um caminho."""
@@ -192,10 +200,12 @@ class PathMenu(BaseMenu):
         success, message = self.controller.delete_path(path_file)
         
         if success:
-            info(f"\n✅ {message}")
+            success(f"\n✅ {message}")
             info("   💡 O arquivo foi movido para a pasta '.deleted' como backup.")
+            self.logger.info(f"Caminho excluído: {path_file}")
         else:
-            info(f"\n❌ {message}")
+            error(f"\n❌ {message}")
+            self.logger.error(f"Erro ao excluir caminho: {message}")
     
     def _validate_path(self):
         """Valida um caminho."""
@@ -287,9 +297,11 @@ class PathMenu(BaseMenu):
         success, message = self.controller.export_path(path_file, export_dir)
         
         if success:
-            info(f"\n✅ {message}")
+            success(f"\n✅ {message}")
+            self.logger.info(f"Caminho exportado: {path_file} -> {export_dir}")
         else:
-            info(f"\n❌ {message}")
+            error(f"\n❌ {message}")
+            self.logger.error(f"Erro ao exportar caminho: {message}")
     
     def _import_path(self):
         """Importa um caminho."""
@@ -317,9 +329,11 @@ class PathMenu(BaseMenu):
         success, message = self.controller.import_path(source_file, new_name)
         
         if success:
-            info(f"\n✅ {message}")
+            success(f"\n✅ {message}")
+            self.logger.info(f"Caminho importado: {source_file} -> {new_name}")
         else:
-            info(f"\n❌ {message}")
+            error(f"\n❌ {message}")
+            self.logger.error(f"Erro ao importar caminho: {message}")
     
     def _select_path(self, prompt: str = "Escolha um caminho:") -> str:
         """
@@ -372,11 +386,13 @@ class PathMenu(BaseMenu):
         
         try:
             # Criar e executar o editor diretamente
+            self.logger.info("Abrindo editor visual de caminhos")
             editor_menu = EditorMenu(self.controller)
             editor_menu.run()
         except Exception as e:
-            info(f"\n❌ Erro ao abrir editor: {e}")
-            input("\n📌 Pressione Enter para continuar...")
+            error(f"\n❌ Erro ao abrir editor: {e}")
+            self.logger.error(f"Erro ao abrir editor: {e}")
+            self.pause_for_user("📌 Pressione Enter para continuar...")
     
     def _optimize_path(self):
         """Otimiza um caminho usando algoritmos avançados."""
@@ -397,7 +413,8 @@ class PathMenu(BaseMenu):
             analysis = optimizer.analyze_path(os.path.join("paths", path_file))
             
             if 'error' in analysis:
-                info(f"\n❌ Erro na análise: {analysis['error']}")
+                error(f"\n❌ Erro na análise: {analysis['error']}")
+                self.logger.error(f"Erro na análise de otimização: {analysis['error']}")
                 return
             
             # Mostrar estatísticas originais
@@ -499,12 +516,12 @@ class PathMenu(BaseMenu):
                 info("\n✅ Este caminho não precisa de otimizações!")
                 
         except ImportError:
-            info("\n❌ Sistema de otimização não disponível.")
+            error("\n❌ Sistema de otimização não disponível.")
             info("💡 Certifique-se de que o módulo 'optimizer' está instalado.")
+            self.logger.warning("Módulo optimizer não encontrado")
         except Exception as e:
-            info(f"\n❌ Erro durante otimização: {e}")
-            import traceback
-            traceback.print_exc()
+            error(f"\n❌ Erro durante otimização: {e}")
+            self.logger.error(f"Erro durante otimização: {e}", exc_info=True)
     
     def _analyze_performance(self):
         """Analisa performance detalhada de um caminho."""
@@ -525,7 +542,8 @@ class PathMenu(BaseMenu):
             suggestions = optimizer.suggest_optimizations(os.path.join("paths", path_file))
             
             if 'error' in suggestions:
-                info(f"\n❌ Erro na análise: {suggestions['error']}")
+                error(f"\n❌ Erro na análise: {suggestions['error']}")
+                self.logger.error(f"Erro na análise de performance: {suggestions['error']}")
                 return
             
             # Mostrar sugestões por categoria
@@ -576,9 +594,9 @@ class PathMenu(BaseMenu):
                         info(f"      Motivo: {rec['reason']}")
             
         except ImportError:
-            info("\n❌ Sistema de análise não disponível.")
+            error("\n❌ Sistema de análise não disponível.")
             info("💡 Certifique-se de que o módulo 'optimizer' está instalado.")
+            self.logger.warning("Módulo optimizer não encontrado para análise")
         except Exception as e:
-            info(f"\n❌ Erro durante análise: {e}")
-            import traceback
-            traceback.print_exc()
+            error(f"\n❌ Erro durante análise: {e}")
+            self.logger.error(f"Erro durante análise de performance: {e}", exc_info=True)

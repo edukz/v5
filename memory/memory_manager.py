@@ -16,6 +16,7 @@ from typing import Dict, List, Tuple, Any, Union, Optional, Type
 from ctypes import wintypes
 from utils.security_validator import validate_memory_address, ValidationResult
 from utils.robust_exceptions import robust_operation, register_cleanup_handler, robust_method
+from utils.unified_logging import get_module_logger
 
 # Core memory access functionality
 
@@ -64,8 +65,9 @@ class BaseMemoryManager:
         # Initialize kernel32 DLL
         self.kernel32 = ctypes.windll.kernel32
         
-        # Setup basic logging
-        self.logger = logging.getLogger(self.__class__.__name__)
+        # Setup unified logging
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
+        self.logger.info(f"Inicializando {self.__class__.__name__} para módulo: {module_name}")
         
         # Address configuration system (Tibialyzer-inspired)
         self.address_config = None
@@ -78,13 +80,19 @@ class BaseMemoryManager:
         Returns:
             Process ID or None if not found
         """
+        self.logger.debug(f"Procurando processo: {self.module_name}")
+        
         for proc in psutil.process_iter(['name', 'pid']):
             try:
                 if proc.info['name'] and proc.info['name'].lower() == self.module_name.lower():
-                    return proc.info['pid']
-            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                    pid = proc.info['pid']
+                    self.logger.info(f"Processo encontrado: {self.module_name} (PID: {pid})")
+                    return pid
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess) as e:
+                self.logger.debug(f"Erro ao acessar processo: {e}")
                 continue
         
+        self.logger.warning(f"Processo não encontrado: {self.module_name}")
         return None
     
     def _load_address_config(self) -> None:
@@ -99,8 +107,11 @@ class BaseMemoryManager:
             if os.path.exists(config_file):
                 with open(config_file, 'r') as f:
                     self.address_config = json.load(f)
-                self.logger.debug(f"Loaded address config for {self.address_config.get('version', 'unknown')}")
+                    version = self.address_config.get('version', 'unknown')
+                    self.logger.info(f"Configuração de endereços carregada para versão: {version}")
+                    self.logger.debug(f"Endereços disponíveis: {list(self.address_config.get('addresses', {}).keys())}")
             else:
+                self.logger.warning(f"Arquivo de configuração não encontrado: {config_file}")
                 self.logger.warning(f"Address config file not found: {config_file}")
                 self.address_config = None
         except Exception as e:
@@ -298,7 +309,11 @@ class MemoryManager(BaseMemoryManager):
         
         self.auto_reconnect = auto_reconnect
         self.cache_enabled = cache_enabled
-        self.logger = logging.getLogger(__name__)
+        
+        # Override logger for this specific class
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
+        self.logger.info(f"Inicializando MemoryManager avançado para {module_name}")
+        self.logger.info(f"Configurações: auto_reconnect={auto_reconnect}, cache_enabled={cache_enabled}")
         
         # Thread safety locks
         self._cache_lock = threading.RLock()  # For cache operations

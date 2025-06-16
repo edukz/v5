@@ -11,7 +11,7 @@ import logging
 from typing import Dict, Any, Optional
 from dataclasses import dataclass, asdict
 from pathlib import Path
-from utils.logging_factory import get_module_logger
+from utils.unified_logging import get_module_logger
 
 
 @dataclass

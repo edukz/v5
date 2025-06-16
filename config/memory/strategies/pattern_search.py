@@ -3,7 +3,7 @@ Estratégia de busca por padrões conhecidos de coordenadas.
 """
 
 from typing import List, Dict, Optional
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 from ..regions import MemoryRegion
 from ..patterns import PatternMatcher, CoordinatePattern
 from ..validators import CoordinateValidator, AddressValidator
@@ -162,7 +162,7 @@ class PatternSearchStrategy:
             Dicionário com endereços X, Y, Z ou None se não encontrou
         """
         try:
-            from utils.ui_logger import ui_info, ui_success, ui_error
+            from utils.unified_logging import get_ui_logger
             
             ui_info("🔍 Iniciando busca por padrões de coordenadas...")
             

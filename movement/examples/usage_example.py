@@ -6,7 +6,7 @@ from movement.core import (
     AStarAdapter, PathCacheAdapter, ObstacleTrackerAdapter,
     KeyboardInputController, MemoryPositionProvider
 )
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 def example_simple_usage():

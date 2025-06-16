@@ -9,7 +9,7 @@ from typing import Dict, List, Optional, Tuple
 from gm_detection_v2.core.entities.detection_area import DetectionRegion, AreaType, Bounds
 from gm_detection_v2.utils.input_validator import safe_int_input, safe_name_input, validator
 from utils.safe_input import safe_input
-from utils.ui_logger import ui_info, ui_success, ui_warning, ui_error
+from utils.unified_logging import get_ui_logger
 from utils.display_utils import clear_screen
 
 

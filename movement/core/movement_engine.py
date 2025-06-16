@@ -10,7 +10,7 @@ from .interfaces import (
     IPositionProvider, IInputController, IMovementController
 )
 from ..navigation.direction import get_direction, break_into_single_steps
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class MovementEngine(IMovementController):

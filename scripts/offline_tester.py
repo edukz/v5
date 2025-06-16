@@ -16,14 +16,14 @@ sys.path.insert(0, project_root)
 sys.path.insert(0, os.path.join(project_root, 'movement'))
 
 from movement.movement_utils_simple import break_into_single_steps, get_direction
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 try:
     from beautiful_visualizer import BeautifulVisualizer, Colors, animate_path
     HAS_BEAUTIFUL_VIZ = True
 except ImportError:
     HAS_BEAUTIFUL_VIZ = False
-    warning("Visualizador bonito não disponível, usando ASCII simples")
+    print("⚠️ Visualizador bonito não disponível, usando ASCII simples")
 
 
 class MockMemoryManager:

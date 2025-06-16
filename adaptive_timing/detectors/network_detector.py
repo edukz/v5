@@ -10,7 +10,7 @@ from typing import List, Optional
 from collections import deque
 
 from ..core.interfaces import ITimingDetector
-from utils.logging_utils import get_logger
+from utils.unified_logging import get_logger
 
 
 class NetworkLatencyDetector(ITimingDetector):

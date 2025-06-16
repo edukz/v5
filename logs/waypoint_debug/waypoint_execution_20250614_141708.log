@@ -1,0 +1,13 @@
+14:17:08.323 | INFO     | ================================================================================
+14:17:08.324 | INFO     | WAYPOINT EXECUTION LOG - SISTEMA DE DEBUG ATIVO
+14:17:08.324 | INFO     | ================================================================================
+14:17:08.328 | INFO     | PATH EXECUTION STARTED - Total waypoints: 4
+14:17:08.329 | INFO     | Starting from index: 0
+14:17:08.330 | INFO     | [0.0s] #000/004 | STARTING     | move     | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.381 | INFO     | [0.1s] #000/004 | SUCCESS      | move     | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.383 | INFO     | [0.1s] #001/004 | STARTING     | stairs   | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.384 | INFO     | [0.1s] #001/004 | STAIRS_MARK  | stairs   | Target: (3156, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6} | Direction: east
+14:17:08.385 | INFO     | [0.1s] #002/004 | STARTING     | move     | Target: (3157, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.486 | INFO     | [0.2s] #002/004 | SUCCESS      | move     | Target: (3157, 2244, 6) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.487 | INFO     | [0.2s] #003/004 | STARTING     | move     | Target: (3157, 2245, 5) | Current: {'x': 3156, 'y': 2244, 'z': 6}
+14:17:08.538 | INFO     | [0.2s] #003/004 | SUCCESS      | move     | Target: (3157, 2245, 5) | Current: {'x': 3156, 'y': 2244, 'z': 6}

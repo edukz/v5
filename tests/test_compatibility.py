@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from movement.core.factory import MovementFactory
 from movement.movement_utils_simple import SimpleMovementManager
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 
 class MockMemoryManager:

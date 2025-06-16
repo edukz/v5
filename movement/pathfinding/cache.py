@@ -7,6 +7,7 @@ import time
 import threading
 from typing import Dict, List, Tuple, Optional, Set
 from collections import deque
+from utils.unified_logging import get_module_logger
 
 
 class PathCache:
@@ -22,6 +23,7 @@ class PathCache:
             max_size: Número máximo de caminhos armazenados
             ttl: Time-to-live em segundos para cada entrada do cache
         """
+        self.logger = get_module_logger(__name__, self.__class__.__name__)
         self.cache = {}  # {(start, goal, obstacles_hash): (path, timestamp)}
         self.max_size = max_size
         self.ttl = ttl
@@ -31,6 +33,8 @@ class PathCache:
         
         # Thread safety - usando RLock para permitir re-entrada
         self._lock = threading.RLock()
+        
+        self.logger.info(f"PathCache inicializado: max_size={max_size}, ttl={ttl}s")
         
     def _hash_obstacles(self, obstacles: Set[Tuple[int, int]]) -> int:
         """Cria hash dos obstáculos para usar como chave."""
@@ -59,14 +63,17 @@ class PathCache:
                     if key in self.access_order:
                         self.access_order.remove(key)
                     self.access_order.append(key)
+                    self.logger.debug(f"Cache HIT: caminho de {start} para {goal} ({len(path)} passos)")
                     return path.copy()  # Retornar cópia para evitar modificações
                 else:
                     # Entrada expirada, remover
                     del self.cache[key]
                     if key in self.access_order:
                         self.access_order.remove(key)
+                    self.logger.debug(f"Cache EXPIRED: entrada de {start} para {goal} removida")
             
             self.misses += 1
+            self.logger.debug(f"Cache MISS: caminho de {start} para {goal} não encontrado")
             return None
     
     def put(self, start: Tuple[int, int], goal: Tuple[int, int], 
@@ -85,12 +92,14 @@ class PathCache:
                     # Verificar se a chave ainda existe antes de deletar
                     if oldest_key in self.cache:
                         del self.cache[oldest_key]
+                        self.logger.debug(f"Cache EVICTION: entrada mais antiga removida (LRU)")
             
             # Armazenar novo caminho
             self.cache[key] = (path.copy(), time.time())
             if key in self.access_order:
                 self.access_order.remove(key)
             self.access_order.append(key)
+            self.logger.debug(f"Cache STORE: caminho de {start} para {goal} armazenado ({len(path)} passos)")
     
     def invalidate_region(self, center: Tuple[int, int], radius: int = 5) -> None:
         """
@@ -115,17 +124,22 @@ class PathCache:
                             break
             
             # Remover caminhos invalidados
-            for key in keys_to_remove:
-                if key in self.cache:
-                    del self.cache[key]
-                if key in self.access_order:
-                    self.access_order.remove(key)
+            if keys_to_remove:
+                self.logger.debug(f"Cache INVALIDATION: {len(keys_to_remove)} caminhos invalidados "
+                                f"por obstáculo em {center} (raio={radius})")
+                for key in keys_to_remove:
+                    if key in self.cache:
+                        del self.cache[key]
+                    if key in self.access_order:
+                        self.access_order.remove(key)
     
     def clear(self) -> None:
         """Limpa todo o cache de forma thread-safe."""
         with self._lock:
+            cache_size = len(self.cache)
             self.cache.clear()
             self.access_order.clear()
+            self.logger.info(f"Cache limpo: {cache_size} entradas removidas")
             # Não resetar estatísticas aqui - usar reset_stats() se necessário
     
     def get_stats(self) -> Dict[str, float]:

@@ -7,7 +7,7 @@ import sys
 import os
 import argparse
 import json
-from utils.ui_logger import info, success, error, warning, header, separator
+from utils.unified_logging import get_ui_logger
 
 # Adicionar diretórios ao path
 script_dir = os.path.dirname(os.path.abspath(__file__))
