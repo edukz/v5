@@ -12,7 +12,7 @@ pytest-xdist==3.5.0      # Execução paralela de testes
 pylint==3.0.3           # Linting
 black==23.12.1          # Formatação de código
 isort==5.13.2           # Organização de imports
-flake8==7.0.0           # Verificação de estilo
+flake8==7.3.0           # Verificação de estilo
 
 # Ferramentas de desenvolvimento
 ipython==8.19.0         # Shell interativo melhorado
