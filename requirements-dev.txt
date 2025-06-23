@@ -2,7 +2,7 @@
 # Instalar com: pip install -r requirements-dev.txt
 
 # Framework de testes
-pytest==7.4.3
+pytest==8.4.1
 pytest-cov==4.1.0        # Cobertura de código
 pytest-mock==3.12.0      # Facilita uso de mocks
 pytest-timeout==2.2.0    # Timeout para testes que travam
