@@ -9,7 +9,7 @@ pytest-timeout==2.2.0    # Timeout para testes que travam
 pytest-xdist==3.5.0      # Execução paralela de testes
 
 # Análise de código
-pylint==3.0.3           # Linting
+pylint==4.0.1           # Linting
 black==23.12.1          # Formatação de código
 isort==5.13.2           # Organização de imports
 flake8==7.0.0           # Verificação de estilo
