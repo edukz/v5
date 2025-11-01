@@ -80,7 +80,7 @@ jobs:
         echo "ZIP_HASH=$($zipHash.Hash)" >> $env:GITHUB_ENV
         
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: poketibia-bot-${{ env.BUILD_VERSION }}
         path: |
